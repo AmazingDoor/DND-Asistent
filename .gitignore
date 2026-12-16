@@ -14,3 +14,5 @@
 #Ignore venv
 .venv/
 
+flask_session/
+
