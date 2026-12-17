@@ -54,7 +54,7 @@ export class Client {
         await this.classes_handler.loadSaveData();
         await this.ability_handler.loadSaveData();
         await this.race_handler.loadSaveData();
-        this.ability_handler.getCharacterSavingThrowModifiers();
+        this.ability_handler.getCharacterAbilityModifiers();
     }
 
     async initializeHandlers() {

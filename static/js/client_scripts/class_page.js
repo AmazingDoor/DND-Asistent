@@ -210,6 +210,7 @@ export class ClassPage {
     async selectedSkill(skill_option, option_select_id) {
         const skill_id = skill_option.getOptionID();
         this.chosen_skills[option_select_id] = skill_id;
+        bus.publish(EVENTS.CLASS_SKILL_SELECTED);
         await this.classes_hanlder.saveClasses();
     }
 

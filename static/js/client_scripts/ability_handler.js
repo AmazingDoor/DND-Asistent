@@ -144,7 +144,8 @@ export class AbilityHandler {
         }
     }
 
-    getCharacterSavingThrowModifiers() {
+    getCharacterAbilityModifiers() {
+        //Ability modifiers, not saving throw modifiers
         const prof_bonus = this.classes_handler.getProficiencyBonus();
 
         const race_ability_bonuses = this.race_handler.abilities;
@@ -155,13 +156,6 @@ export class AbilityHandler {
         let race_int_mod = 0;
         let race_wis_mod = 0;
         let race_cha_mod = 0;
-
-        let str_bonus = 0;
-        let dex_bonus = 0;
-        let con_bonus = 0;
-        let int_bonus = 0;
-        let wis_bonus = 0;
-        let cha_bonus = 0;
 
         race_ability_bonuses.forEach((bonus) => {
             //Set the bonuses from race
@@ -189,39 +183,15 @@ export class AbilityHandler {
             }
         });
 
-        const saving_throws = this.classes_handler.getSavingThrows();
-        saving_throws.forEach((saving_throw) => {
-            //set saving throw bonus based on level from class
-            switch (saving_throw) {
-                case ABILITIES.STR:
-                    str_bonus = prof_bonus;
-                    break;
-                case ABILITIES.DEX:
-                    dex_bonus = prof_bonus;
-                    break;
-                case ABILITIES.CON:
-                    con_bonus = prof_bonus;
-                    break;
-                case ABILITIES.INT:
-                    int_bonus = prof_bonus;
-                    break;
-                case ABILITIES.WIS:
-                    wis_bonus = prof_bonus;
-                    break;
-                case ABILITIES.CHA:
-                    cha_bonus = prof_bonus;
-            }
-        });
-
-        console.log(race_str_mod);
-        //Ability modifier + ability bonuses from race + saving throw class bonus based on character level
+        
+        //Modifier = calculateModifier(dice roll + race bonus)
         const finalCalculations = [
-        this.calculateModifier(parseInt(this.str)) + parseInt(race_str_mod) + parseInt(str_bonus),
-        this.calculateModifier(parseInt(this.dex)) + parseInt(race_dex_mod) + parseInt(dex_bonus),
-        this.calculateModifier(parseInt(this.con)) + parseInt(race_con_mod) + parseInt(con_bonus),
-        this.calculateModifier(parseInt(this.int)) + parseInt(race_int_mod) + parseInt(int_bonus),
-        this.calculateModifier(parseInt(this.wis)) + parseInt(race_wis_mod) + parseInt(wis_bonus),
-        this.calculateModifier(parseInt(this.cha)) + parseInt(race_cha_mod) + parseInt(cha_bonus)];
+        this.calculateModifier(parseInt(this.str) + parseInt(race_str_mod)),
+        this.calculateModifier(parseInt(this.dex) + parseInt(race_dex_mod)),
+        this.calculateModifier(parseInt(this.con) + parseInt(race_con_mod)),
+        this.calculateModifier(parseInt(this.int) + parseInt(race_int_mod)),
+        this.calculateModifier(parseInt(this.wis) + parseInt(race_wis_mod)),
+        this.calculateModifier(parseInt(this.cha) + parseInt(race_cha_mod))];
 
         const finalCalculationDict = {
             [ABILITIES.STR]: finalCalculations[0],
@@ -230,6 +200,56 @@ export class AbilityHandler {
             [ABILITIES.INT]: finalCalculations[3],
             [ABILITIES.WIS]: finalCalculations[4],
             [ABILITIES.CHA]: finalCalculations[5]
+        };
+
+        return finalCalculationDict;
+    }
+
+    getCharacterSavingThrowModifiers() {
+        
+        const adjustedAbilities = this.getCharacterAbilityModifiers();
+
+        //get bonus to use based on character level
+        const prof_bonus = this.classes_handler.getProficiencyBonus();
+        
+        let saving_throw_str_bonus = 0;
+        let saving_throw_dex_bonus = 0;
+        let saving_throw_con_bonus = 0;
+        let saving_throw_int_bonus = 0;
+        let saving_throw_wis_bonus = 0;
+        let saving_throw_cha_bonus = 0;
+        
+        const saving_throws = this.classes_handler.getSavingThrows();
+        saving_throws.forEach((saving_throw) => {
+            //set saving throw bonus based on level from class
+            switch (saving_throw) {
+                case ABILITIES.STR:
+                    saving_throw_str_bonus = prof_bonus;
+                    break;
+                case ABILITIES.DEX:
+                    saving_throw_dex_bonus = prof_bonus;
+                    break;
+                case ABILITIES.CON:
+                    saving_throw_con_bonus = prof_bonus;
+                    break;
+                case ABILITIES.INT:
+                    saving_throw_int_bonus = prof_bonus;
+                    break;
+                case ABILITIES.WIS:
+                    saving_throw_wis_bonus = prof_bonus;
+                    break;
+                case ABILITIES.CHA:
+                    saving_throw_cha_bonus = prof_bonus;
+            }
+        });
+
+        const finalCalculationDict = {
+            [ABILITIES.STR]: adjustedAbilities[ABILITIES.STR] + saving_throw_str_bonus,
+            [ABILITIES.DEX]: adjustedAbilities[ABILITIES.DEX] + saving_throw_dex_bonus,
+            [ABILITIES.CON]: adjustedAbilities[ABILITIES.CON] + saving_throw_con_bonus,
+            [ABILITIES.INT]: adjustedAbilities[ABILITIES.INT] + saving_throw_int_bonus,
+            [ABILITIES.WIS]: adjustedAbilities[ABILITIES.WIS] + saving_throw_wis_bonus,
+            [ABILITIES.CHA]: adjustedAbilities[ABILITIES.CHA] + saving_throw_cha_bonus
         };
 
         return finalCalculationDict;

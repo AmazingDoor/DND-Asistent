@@ -17,10 +17,11 @@ export class DisplayStatHandler {
         this.race_handler = client.race_handler;
 
         const update_abilities_subscribe_events = [EVENTS.ABILITY_CHANGED, 
-        EVENTS.LEVEL_UPDATED, EVENTS.CLASS_CHANGED, EVENTS.RACE_CHANGED];
+        EVENTS.LEVEL_UPDATED, EVENTS.CLASS_CHANGED, EVENTS.RACE_CHANGED, EVENTS.RACE_ABILITY_SELECTED];
 
         const update_skills_subscribe_events = [EVENTS.ABILITY_CHANGED, 
-        EVENTS.LEVEL_UPDATED, EVENTS.CLASS_CHANGED, EVENTS.RACE_CHANGED];
+        EVENTS.LEVEL_UPDATED, EVENTS.CLASS_CHANGED, EVENTS.RACE_CHANGED, EVENTS.CLASS_SKILL_SELECTED,
+        EVENTS.RACE_ABILITY_SELECTED, EVENTS.RACE_SKILL_SELECTED];
         
         bus.subscribeToEvents(update_abilities_subscribe_events, () => {this.updateAbilities()});
         bus.subscribeToEvents(update_skills_subscribe_events, () => {this.updateSkills()});
@@ -42,7 +43,7 @@ export class DisplayStatHandler {
         let wis_mod = document.querySelector('.wisdom-modifier-usable');
         let cha_mod = document.querySelector('.charisma-modifier-usable');
 
-        const saving_throw_dict = this.ability_handler.getCharacterSavingThrowModifiers();
+        const saving_throw_dict = this.ability_handler.getCharacterAbilityModifiers();
         this.setModText(str_mod, saving_throw_dict[ABILITIES.STR]);
         this.setModText(dex_mod, saving_throw_dict[ABILITIES.DEX]);
         this.setModText(con_mod, saving_throw_dict[ABILITIES.CON]);

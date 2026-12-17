@@ -163,6 +163,7 @@ export class RaceHandler {
     async skillSelected(opt, i) {
         const skill_id = opt.option_id;
         this.skills[i] = skill_id;
+        bus.publish(EVENTS.RACE_SKILL_SELECTED);
         await this.saveRace();
     }
 
@@ -196,12 +197,11 @@ export class RaceHandler {
 
     async raceAbilitySelected(opt, option_index) {
         const ability_id = opt.option_id;
-        console.log(this.abilities);
         this.abilities[option_index] = {id: ability_id, value: this.abilities[option_index].value};
         this.linked_ability_options.forEach((linked) => {
             linked.setOptions(this.createAbilityOptionArray());
         });
-
+        bus.publish(EVENTS.ABILITY_CHANGED)
         await this.saveRace();
     }
 

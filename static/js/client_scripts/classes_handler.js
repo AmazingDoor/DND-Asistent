@@ -89,6 +89,9 @@ export class ClassesHandler {
 
     getFilteredSkills() {
         let all_skills = [];
+        const main_class_page = this.main_class.getClassPage();
+        all_skills.push(...main_class_page.chosen_skills);
+        all_skills.push(...main_class_page.default_skills);
         this.character_classes.forEach((class_tab) => {
             const class_page = class_tab.getClassPage();
             all_skills.push(...class_page.chosen_skills);
