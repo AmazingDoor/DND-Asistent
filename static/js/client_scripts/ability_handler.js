@@ -16,6 +16,7 @@ export class AbilityHandler {
         this.wis = 0;
         this.cha = 0;
 
+
         this.str_input = document.querySelector("#strength-input");
         this.dex_input = document.querySelector("#dexterity-input");
         this.con_input = document.querySelector("#constitution-input");

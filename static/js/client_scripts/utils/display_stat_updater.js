@@ -23,8 +23,13 @@ export class DisplayStatHandler {
         EVENTS.LEVEL_UPDATED, EVENTS.CLASS_CHANGED, EVENTS.RACE_CHANGED, EVENTS.CLASS_SKILL_SELECTED,
         EVENTS.RACE_ABILITY_SELECTED, EVENTS.RACE_SKILL_SELECTED];
         
+        const update_saving_throws_events = [EVENTS.ABILITY_CHANGED,
+            EVENTS.LEVEL_UPDATED, EVENTS.CLASS_CHANGED
+        ];
+
         bus.subscribeToEvents(update_abilities_subscribe_events, () => {this.updateAbilities()});
         bus.subscribeToEvents(update_skills_subscribe_events, () => {this.updateSkills()});
+        bus.subscribeToEvents(update_saving_throws_events, () => {this.updateSavingThrows()});
 
 
     }
@@ -32,6 +37,7 @@ export class DisplayStatHandler {
     Initialize() {
         this.updateAbilities();
         this.updateSkills();
+        this.updateSavingThrows();
     }
 
     updateAbilities() {
@@ -93,16 +99,33 @@ export class DisplayStatHandler {
         intimidation.textContent = this.signNumber(this.skill_handler.intimidation_skill);
         performance.textContent = this.signNumber(this.skill_handler.performance_skill);
         persuasion.textContent = this.signNumber(this.skill_handler.persuasion_skill);
-        console.log(this.skill_handler);
-        console.log(this.signNumber(this.skill_handler.athletics));
+    }
+
+    updateSavingThrows() {
+        const str_display = document.querySelector("#display-saving-throw-str");
+        const dex_display = document.querySelector("#display-saving-throw-dex");
+        const con_display = document.querySelector("#display-saving-throw-con");
+        const int_display = document.querySelector("#display-saving-throw-int");
+        const wis_display = document.querySelector("#display-saving-throw-wis");
+        const cha_display = document.querySelector("#display-saving-throw-cha");
+    
+        const saving_throws = this.ability_handler.getCharacterSavingThrowModifiers();
+    
+        str_display.textContent = this.signNumber(saving_throws[ABILITIES.STR]);
+        dex_display.textContent = this.signNumber(saving_throws[ABILITIES.DEX]);
+        con_display.textContent = this.signNumber(saving_throws[ABILITIES.CON]);
+        int_display.textContent = this.signNumber(saving_throws[ABILITIES.INT]);
+        wis_display.textContent = this.signNumber(saving_throws[ABILITIES.WIS]);
+        cha_display.textContent = this.signNumber(saving_throws[ABILITIES.CHA]);
+        
     }
 
     signNumber(num) {
         if(num >= 0) {
-            return "+" + num.toString();
+            return "(+" + num.toString() + ")";
         } else {
             const positive_num = Math.abs(num);
-            return "-" + positive_num.toString();
+            return "(-" + positive_num.toString() + ")";
         }
     }
 
