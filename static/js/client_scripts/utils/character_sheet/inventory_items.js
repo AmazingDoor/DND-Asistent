@@ -108,8 +108,9 @@ export class InventoryManager {
     //Used to interact with the 4 inventories
     static instance = null;
 
-    constructor(inventory) {
+    constructor(inventory, socket) {
         this.character_inventory = inventory;
+        this.socket = socket;
 
         this.currency_inventory = new CurrencyInventory(0, 0, 0, 0, 0);
         this.items_inventory = new InventoryContainer("Inventory", ITEM_CLASSES.ITEM);
@@ -128,12 +129,12 @@ export class InventoryManager {
         this.populateInventories();
     }
 
-    static async Initialize() {
-        let i = await this.getSavedInventory();
-        return new InventoryManager(i);
+    static async Initialize(socket) {
+        let i = await this.getSavedInventory(socket);
+        return new InventoryManager(i, socket);
     }
 
-    static async getSavedInventory() {
+    static async getSavedInventory(socket) {
         emitSignal("require_inventory", {char_id: char_id});
         return new Promise((resolve => {
             socket.once('initialize_inventory_data', data => {

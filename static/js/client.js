@@ -18,6 +18,7 @@ import { AbilityHandler } from './client_scripts/ability_handler.js';
 import { RaceHandler } from './client_scripts/race_handler.js';
 import { SkillHandler } from './client_scripts/skill_handler.js';
 import { DisplayStatHandler } from './client_scripts/utils/display_stat_updater.js';
+import { InventoryManager } from './client_scripts/utils/character_sheet/inventory_items.js';
 
 const socket = io({
     transports: ["websocket"]
@@ -38,6 +39,7 @@ export class Client {
         this.basic_data_handler = new BasicDataHandler(socket);
         this.skill_handler = new SkillHandler(socket, this.classes_handler, this.race_handler, this.ability_handler)
         this.display_stat_handler = new DisplayStatHandler(socket, this);
+        this.inventory_handler = null;
 
         this.setUp();
     }
@@ -45,6 +47,7 @@ export class Client {
     async setUp() {
         await this.loadHandlerData();
         await this.initializeHandlers();
+        this.inventory_handler = await InventoryManager.Initialize(this.socket);
     }
 
     async loadHandlerData() {
