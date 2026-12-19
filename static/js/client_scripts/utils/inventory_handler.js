@@ -1,5 +1,5 @@
 import * as character_data_handler from "./character_sheet/character_data_handler.js";
-import { isUsingSpellbook, getClassData } from "./character_sheet/mappers/class_mapper.js";
+import { isUsingSpellbook} from "./character_sheet/mappers/class_mapper.js";
 import { weapons } from "../../shared/inventory/weapons.js";
 import { items } from "../../shared/inventory/items.js";
 import { getAllArmors } from "../../shared/inventory/armor.js";
@@ -54,7 +54,7 @@ export function clearInventory() {
     character_data_handler.setInventory({inv: [], weapon: [], armor: [], mount: []});
 }
 
-export function setDefaultInventory() {
+/*export function setDefaultInventory() {
     return;
     const class_data = getClassData();
 
@@ -123,7 +123,7 @@ export function setDefaultInventory() {
         }
     });
 
-}
+}*/
 
 function getKey(d, d2) {
     for (let key in d) {

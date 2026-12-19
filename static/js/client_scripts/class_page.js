@@ -1,6 +1,7 @@
 import { PROFICIENCIES } from "../shared/class_proficiencies.js";
 import { ABILITY_NAMES, CLASS_NAMES, CLASSES, SKILL_NAMES, SKILLS } from "../shared/data_enums.js";
 import { OptionSelect } from "../shared/option_dropdown.js";
+import { InventoryManager } from "./utils/character_sheet/inventory_items.js";
 import { bus, EVENTS } from "./utils/event_bus.js";
 
 export class ClassPage {
@@ -66,6 +67,9 @@ export class ClassPage {
         this.class_id = value.getOptionID();
         this.buildCharacterClass();
         bus.publish(EVENTS.CLASS_CHANGED);
+        if(this.classes_hanlder.getMainClassTab().getClassPage() == this) {
+            InventoryManager.instance.setDefaultClassData();
+        }
         await this.classes_hanlder.saveClasses();
     }
 

@@ -47,7 +47,7 @@ export class Client {
     async setUp() {
         await this.loadHandlerData();
         await this.initializeHandlers();
-        this.inventory_handler = await InventoryManager.Initialize(this.socket);
+        this.inventory_handler = await InventoryManager.Initialize(this.socket, this.classes_handler);
     }
 
     async loadHandlerData() {

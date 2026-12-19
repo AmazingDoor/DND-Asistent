@@ -1,4 +1,4 @@
-import {setDefaultClassData, getClassData, getClassName, setClassSkills, getClassSkills, resetClassData, getCurrentSpellSlots} from './../mappers/class_mapper.js';
+import {setDefaultClassData, getClassName, setClassSkills, getClassSkills, resetClassData} from './../mappers/class_mapper.js';
 import {linkDropdown} from './../../dropdown_handler.js';
 import {addClassSkillEventListeners} from './../dropdown_handlers/class_skill_handler.js';
 import {buildSpellSection} from './sub_builders/class_spell_section_builder.js';
@@ -64,8 +64,8 @@ export function buildCharacterClass() {
 
     }
     handleSpellBuilding();
-    buildClassStatSection(class_name, skills);
-    setSkills();
+    //buildClassStatSection(class_name, skills);
+    //setSkills();
 }
 
 function handleSpellBuilding() {
@@ -147,7 +147,7 @@ function setSkills() {
     setClassSkills([skill_names.length, skill_names]);
 }
 
-function buildClassStatSection(c, active_skills = []) {
+/*function buildClassStatSection(c, active_skills = []) {
     let class_data = getClassData();
     if (class_data === null || class_data === undefined) {
         return;
@@ -170,7 +170,7 @@ function buildClassStatSection(c, active_skills = []) {
     createArmorProficiencies(armor_proficiencies);
     createTools(tools);
     createSkillSelections(skill_count, skills, active_skills);
-}
+}*/
 
 function createSavingThrows(saving_throws) {
     const count = saving_throws.length;

@@ -273,22 +273,3 @@ export function decrementCurrentSpells(index) {
 export function getClassName() {
     return class_name;
 }
-
-export function getClassData() {
-    const default_class_data = {
-        Barbarian: class_proficiencies.PROFICIENCIES[CLASSES.BARBARIAN],
-        Bard: class_proficiencies.PROFICIENCIES[CLASSES.BARD],
-        Cleric: class_proficiencies.PROFICIENCIES[CLASSES.CLERIC],
-        Druid: class_proficiencies.PROFICIENCIES[CLASSES.DRUID],
-        Fighter: class_proficiencies.PROFICIENCIES[CLASSES.FIGHTER],
-        Monk: class_proficiencies.PROFICIENCIES[CLASSES.MONK],
-        Paladin: class_proficiencies.PROFICIENCIES[CLASSES.PALADIN],
-        Ranger: class_proficiencies.PROFICIENCIES[CLASSES.RANGER],
-        Rogue: class_proficiencies.PROFICIENCIES[CLASSES.ROGUE],
-        Sorcerer: class_proficiencies.PROFICIENCIES[CLASSES.SORCERER],
-        Warlock: class_proficiencies.PROFICIENCIES[CLASSES.WARLOCK],
-        Wizard: class_proficiencies.PROFICIENCIES[CLASSES.WIZARD]
-    }
-
-    return default_class_data[class_name] || null;
-}

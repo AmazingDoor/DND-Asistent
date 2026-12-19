@@ -4,6 +4,7 @@ import { ClassTab } from "./class_tab.js";
 import { saveClassData } from "./save_handler.js";
 import { emitSignal, getSocket } from "./utils/socket_emitter.js";
 
+
 export class ClassesHandler {
     constructor(socket) {
         this.socket = socket;
@@ -25,6 +26,14 @@ export class ClassesHandler {
         if(!option_available) {
             this.createClassTab();
         }
+    }
+
+    getMainClassData() {
+        return PROFICIENCIES[this.main_class.getClassPage().class_id] || null;
+    }
+
+    getMainClassTab() {
+        return this.main_class;
     }
 
     addClass(class_tab) {

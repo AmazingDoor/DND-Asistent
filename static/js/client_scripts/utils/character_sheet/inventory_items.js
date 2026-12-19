@@ -1,6 +1,5 @@
 import { items, items as ITEMS } from "../../../shared/inventory/items.js";
 import { getClassSpells, getMaxSpellLevel, getSpellData } from "../../../shared/spell_data_filterer.js";
-import { getClassData, getClassName } from "./mappers/class_mapper.js";
 import { emitAndWait, emitSignal, getSocket } from "../socket_emitter.js";
 import { weapons, weapons as WEAPONS } from "../../../shared/inventory/weapons.js";
 import { getAllArmors } from "../../../shared/inventory/armor.js";
@@ -108,9 +107,10 @@ export class InventoryManager {
     //Used to interact with the 4 inventories
     static instance = null;
 
-    constructor(inventory, socket) {
+    constructor(inventory, socket, classes_handler) {
         this.character_inventory = inventory;
         this.socket = socket;
+        this.classes_handler = classes_handler;
 
         this.currency_inventory = new CurrencyInventory(0, 0, 0, 0, 0);
         this.items_inventory = new InventoryContainer("Inventory", ITEM_CLASSES.ITEM);
@@ -129,9 +129,9 @@ export class InventoryManager {
         this.populateInventories();
     }
 
-    static async Initialize(socket) {
+    static async Initialize(socket, classes_handler) {
         let i = await this.getSavedInventory(socket);
-        return new InventoryManager(i, socket);
+        return new InventoryManager(i, socket, classes_handler);
     }
 
     static async getSavedInventory(socket) {
@@ -286,7 +286,9 @@ export class InventoryManager {
 
     setDefaultClassData() {
         //set default data from the class chosen
-        const class_data = getClassData();
+        const class_data = this.classes_handler.getMainClassData();
+
+        console.log(class_data);
 
         const weapon_options = class_data.weapons.options;
         const armor_options = class_data.armor.options;
@@ -340,6 +342,7 @@ export class InventoryManager {
         });
     }
 }
+
 
 export const CURRENCY_TYPES = {
     PLATINUM: 0,

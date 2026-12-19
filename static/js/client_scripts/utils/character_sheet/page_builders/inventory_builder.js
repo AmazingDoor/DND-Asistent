@@ -2,7 +2,6 @@ import * as inv_manager from './../inventory/inventory_item_manager.js';
 import {weapons} from './../../../../shared/inventory/weapons.js';
 import {getAllArmors} from './../../../../shared/inventory/armor.js';
 import {items} from './../../../../shared/inventory/items.js';
-import {getClassData, isUsingSpellbook} from './../mappers/class_mapper.js';
 import * as character_data_handler from './../character_data_handler.js';
 import {options as class_loadout_options} from './../../../../shared/inventory/class_loadout_options.js';
 import { getPlayerLevel } from '../../../player_level_handler.js';

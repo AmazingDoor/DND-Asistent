@@ -3,6 +3,7 @@ import { getClassName, getClassPreparedCantrips, getClassPreparedSpells, getClas
 import { getRaceAbilities, getRaceLanguages, getRaceName, getRaceSkills, getSavedRaceAbilities, getSavedRaceSkills } from "./utils/character_sheet/mappers/race_mapper.js";
 import { emitAndWait } from "./utils/socket_emitter.js";
 import * as character_data_handler from "./utils/character_sheet/character_data_handler.js";
+import { InventoryManager } from "./utils/character_sheet/inventory_items.js";
 
 const char_id = sessionStorage.getItem('charId');
 const name = sessionStorage.getItem('charName');
@@ -77,7 +78,7 @@ export async function saveRaceSkills() {
 
 
 export async function saveInventory() {
-    let data = {char_id: char_id, inventory: character_data_handler.getInventoryHandler().getSaveData()};
+    let data = {char_id: char_id, inventory: InventoryManager.instance.getSaveData()};
     await emitAndWait('save_inventory', data);
     await saveCurrency();
 }
