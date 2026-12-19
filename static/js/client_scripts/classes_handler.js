@@ -48,7 +48,6 @@ export class ClassesHandler {
         emitSignal('require_class_data', {char_id: char_id});
         return new Promise((resolve) => {
             getSocket().once('sent_class_data', (save_data) => {
-                console.log(save_data);
                 const classes = save_data.classes;
                 const main_class = save_data.main_class;
                 if(classes.length > 0) {
@@ -59,12 +58,9 @@ export class ClassesHandler {
                     });
                 }
                 if(Object.keys(main_class).length > 0) {
-                    console.log('ran');
                     this.main_class.getClassPage().loadSaveData(main_class);
                 }
-                if(this.character_classes.length > 0) {
-                    this.character_classes[0].setActive();
-                }
+                this.main_class.setActive();
                 resolve(save_data);
             });
         });

@@ -43,7 +43,6 @@ export async function saveInitiativeMod() {
 }
 
 export async function saveClassData(data) {
-    console.log(data);
     await emitAndWait('save_class_data', appendCharId(data));
 }
 

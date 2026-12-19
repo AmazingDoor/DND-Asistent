@@ -38,7 +38,6 @@ export class SpellOptionOverlay {
 
         let class_spells = [];
         if(isUsingSpellbook()) {
-            console.log('wrong');
             class_spells = getClassSpells("Wizard")[1];
         } else {
             class_spells = getClassSpells(getClassName())[1];
@@ -102,7 +101,6 @@ export class CantripOptionOverlay {
         this.spell_option_overlay.appendChild(main_container);
 
         const class_cantrips = getClassSpells(getClassName())[0];
-        console.log(class_cantrips);
         const max_spell_level = getMaxSpellLevel();
         class_cantrips.forEach((spell) => {
             const spell_option = new SpellOption(spell, this);

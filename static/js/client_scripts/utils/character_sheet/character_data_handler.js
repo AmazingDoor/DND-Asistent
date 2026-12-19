@@ -74,7 +74,6 @@ export function setCurrencyOfType(currency_type, currency_count) {
 }
 
 export function addCurrencyOfType(currency_type, amount) {
-    console.log(currency);
     currency[currency_type] = parseInt(currency[currency_type]) + parseInt(amount);
 }
 
@@ -103,7 +102,6 @@ export function tryRemoveLargerCoin(current_currency_type, current_coin_count) {
         if(currency[larger_coin_type] >= num_larger_coins) {
             currency[larger_coin_type] -= num_larger_coins;
             currency[current_currency_type] += ((100 * num_larger_coins) - current_coin_count);
-            console.log(100 - current_coin_count);
             return true;
         } else {
             const coin_remove_success = tryRemoveLargerCoin(larger_coin_type, num_larger_coins);

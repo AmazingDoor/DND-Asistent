@@ -250,7 +250,6 @@ export class ClassPage {
     }
 
     loadSaveData(dict) {
-        console.log("load ran");
         this.class_id = dict.class_id;
         this.class_level = dict.class_level;
         this.chosen_skills = dict.chosen_skills;

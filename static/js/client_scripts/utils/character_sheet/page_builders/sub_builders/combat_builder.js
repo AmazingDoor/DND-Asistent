@@ -334,7 +334,6 @@ class CombatSpell {
             spell_description.textContent += description;
         });
         spell_description_container.appendChild(spell_description);
-        console.log(this.spell_data);
         this.addStat("Range: ", this.spell_data.range);
         this.addStat("Duration: ", this.spell_data.duration);
         this.addStat("Components: ", this.spell_data.components);

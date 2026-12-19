@@ -72,7 +72,6 @@ export class RaceHandler {
             const row = document.createElement('tr');
             
             if(ability_id != ABILITIES.OPTION) {
-                console.log(ability_id);
                 const ability_name = document.createElement('td');
                 ability_name.textContent = ABILITY_NAMES[ability_id];
                 row.appendChild(ability_name);
@@ -82,7 +81,6 @@ export class RaceHandler {
                 row.appendChild(ability_value_text);
                 abilities_table.appendChild(row);       
             } else {
-                console.log(this.abilities);
                 const option_container = document.createElement('td');
                 const option_id = this.abilities[i].id || ability_id;
                 const ability_option = new OptionSelect(this.createAbilityOptionArray(), (opt) => {this.raceAbilitySelected(opt, i)}, ABILITY_NAMES[option_id]);

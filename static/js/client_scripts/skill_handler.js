@@ -29,7 +29,6 @@ export class SkillHandler {
 
     calculateSkills() {
         const class_skills = this.classes_handler.getFilteredSkills();
-        console.log(class_skills);
         const race_skills = this.race_handler.skills.filter((skill) => skill != SKILLS.OPTION);
         const all_skills = [...new Set([...class_skills, ...race_skills])];
         const prof_bonus = this.classes_handler.getProficiencyBonus();
