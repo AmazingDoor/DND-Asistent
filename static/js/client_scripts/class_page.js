@@ -1,6 +1,8 @@
 import { PROFICIENCIES } from "../shared/class_proficiencies.js";
 import { ABILITY_NAMES, CLASS_NAMES, CLASSES, SKILL_NAMES, SKILLS } from "../shared/data_enums.js";
 import { OptionSelect } from "../shared/option_dropdown.js";
+import { getMagicSlots } from "../shared/spell_caster_slot_map.js";
+import { getClassSpells, getPreparedSpellCount } from "../shared/spell_data_filterer.js";
 import { InventoryManager } from "./utils/character_sheet/inventory_items.js";
 import { bus, EVENTS } from "./utils/event_bus.js";
 
@@ -14,6 +16,7 @@ export class ClassPage {
         this.use_spell_book = false;
         this.concentration = '';
         this.saving_throws = [];
+        this.spell_slots = [];
 
         this.class_id = CLASSES.OPTION;
         this.updateTabName = update_tab_name;
@@ -43,6 +46,7 @@ export class ClassPage {
         this.default_skills = [];
         this.saving_throws = [];
         this.class_level = 1;
+        this.spell_slots = [];
         this.class_id = CLASSES.OPTION;
     }
 
@@ -50,6 +54,7 @@ export class ClassPage {
         this.select_class_container = document.createElement('div');
         this.hit_die_container = document.createElement('div');
         this.saving_throw_container = document.createElement('div');
+        this.spell_container = document.createElement('div');
         this.weapon_proficiency_container = document.createElement('div');
         this.armor_proficiency_container = document.createElement('div');
         this.tool_container = document.createElement('div');
@@ -74,14 +79,57 @@ export class ClassPage {
     }
 
     buildCharacterClass() {
-        this.handleSpellBuilding();
         this.buildClassStatSection();
     }
 
     handleSpellBuilding() {
         if(this.class_id != CLASSES.WIZARD) {
-            console.warn("Spell section building not implemented");
+            this.buildSpellSection();
+        } else {
+            this.buildWizardSpellSection();
         }
+    }
+
+    buildWizardSpellSection() {
+        console.warn("Wizard Spell Section Not Implemented");
+    }
+
+    buildSpellSection() {
+        this.spell_slots = getMagicSlots(this.class_id);
+        const player_level = this.classes_hanlder.getCharacterLevel();
+
+        const spell_slot_map_object = this.spell_slots.spell_slots;
+        let spell_slot_map = [];
+        let cantrip_slot_map = [];
+        if(spell_slot_map_object !== undefined) {
+            spell_slot_map = spell_slot_map_object[player_level - 1] || [];
+            cantrip_slot_map = spell_slot_map_object[player_level - 1] || [];
+        }
+
+        const max_spell_level = spell_slot_map.length;
+        this.buildSpells();
+    }
+
+    buildSpells() {
+        this.spell_container.innerHTML = '';
+        let [cantrips, spells] = getClassSpells(this.class_id);
+        console.log(spells);
+        const prepared_spell_count = getPreparedSpellCount(this.class_id);
+        const inner_spell_container = document.createElement('div');
+        inner_spell_container.classList.add("spell-container");
+        this.spell_container.appendChild(inner_spell_container);
+
+        console.log(prepared_spell_count);
+
+        for(let e = 0; e < prepared_spell_count; e++) {
+            const class_dropdown = new OptionSelect(spells, (option) => this.onSpellSelected(option), CLASS_NAMES[this.class_id]);
+            class_dropdown.addTo(inner_spell_container);
+        }
+
+    }
+
+    onSpellSelected() {
+
     }
 
     buildClassStatSection() {

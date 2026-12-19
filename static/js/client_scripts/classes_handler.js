@@ -126,6 +126,13 @@ export class ClassesHandler {
         return PROFICIENCIES[main_class_id].saving_throws;
     }
 
+    handleSpellBuilding() {
+        this.main_class.getClassPage().handleSpellBuilding();
+        this.character_classes.forEach((c) => {
+            c.getClassPage().handleSpellBuilding();
+        });
+    }
+
     isInRange(num, min, max) {
         if(num >= min && num <= max) {
             return true;

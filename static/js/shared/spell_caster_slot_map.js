@@ -1,3 +1,5 @@
+import { CLASSES } from "./data_enums.js";
+
 export const full_caster = {
     spell_slots:[
     [2], //Level 1
@@ -95,14 +97,14 @@ export const no_spells = {spell_slots: []}
 
 export function getMagicSlots(class_name) {
     const caster_types = {
-    Bard: full_caster,
-    Cleric: full_caster,
-    Druid: full_caster,
-    Sorcerer: full_caster,
-    Wizard: full_caster,
-    Paladin: half_caster,
-    Ranger: half_caster,
-    Warlock: warlock_pact_magic
+    [CLASSES.BARD]: full_caster,
+    [CLASSES.CLERIC]: full_caster,
+    [CLASSES.DRUID]: full_caster,
+    [CLASSES.SORCERER]: full_caster,
+    [CLASSES.WIZARD]: full_caster,
+    [CLASSES.PALADIN]: half_caster,
+    [CLASSES.RANGER]: half_caster,
+    [CLASSES.WARLOCK]: warlock_pact_magic
     }
 
     if (class_name in caster_types) {

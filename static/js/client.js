@@ -47,6 +47,7 @@ export class Client {
     async setUp() {
         await this.loadHandlerData();
         await this.initializeHandlers();
+        this.classes_handler.handleSpellBuilding();
         this.inventory_handler = await InventoryManager.Initialize(this.socket, this.classes_handler);
     }
 

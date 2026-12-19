@@ -6,10 +6,11 @@ import {ranger} from './../shared/spell_lists/ranger.js';
 import {sorcerer} from './../shared/spell_lists/sorcerer.js';
 import {warlock} from './../shared/spell_lists/warlock.js';
 import {wizard} from './../shared/spell_lists/wizard.js';
-import {getPlayerLevel} from './../client_scripts/player_level_handler.js';
 import {calculateCharismaMod, calculateIntelligenceMod, calculateWisdomMod} from './../client_scripts/utils/character_sheet/calculators/ability_calculator.js';
 import { getClassName } from '../client_scripts/utils/character_sheet/mappers/class_mapper.js';
 import { getMagicSlots } from './spell_caster_slot_map.js';
+import { ABILITIES, CLASSES } from './data_enums.js';
+import { Client } from '../client.js';
 
 
 export function getSpellData(class_name, spell_name) {
@@ -37,66 +38,70 @@ export function getClassSpells(class_name) {
     switch(class_name) {
         case "Artificer":
             return[artificer.cantrips, artificer.spells]
-        case "Bard":
+        case CLASSES.BARD:
             return[bard.cantrips, bard.spells]
-        case "Cleric":
+        case CLASSES.CLERIC:
             return[cleric.cantrips, cleric.spells]
-        case "Druid":
+        case CLASSES.DRUID:
             return[druid.cantrips, druid.spells]
-        case "Paladin":
+        case CLASSES.PALADIN:
             return[paladin.cantrips, paladin.spells]
-        case "Ranger":
+        case CLASSES.RANGER:
             return[ranger.cantrips, ranger.spells]
-        case "Sorcerer":
+        case CLASSES.SORCERER:
             return[sorcerer.cantrips, sorcerer.spells]
-        case "Warlock":
+        case CLASSES.WARLOCK:
             return[warlock.cantrips, warlock.spells]
-        case "Wizard":
+        case CLASSES.WIZARD:
             return[wizard.cantrips, wizard.spells]
         default:
-            return [undefined, undefined];
+            return [null, null];
     }
 }
 
 export function getSpellCastingAbilityModifier(class_name) {
     switch (class_name) {
-        case "Bard":
-        case "Paladin":
-        case "Warlock":
+        case CLASSES.BARD:
+        case CLASSES.PALADIN:
+        case CLASSES.WARLOCK:
             return "Charisma";
             break;
-        case "Cleric":
-        case "Druid":
-        case "Ranger":
+        case CLASSES.CLERIC:
+        case CLASSES.DRUID:
+        case CLASSES.RANGER:
             return "Wisdom";
             break;
-        case "Wizard":
+        case CLASSES.WIZARD:
             return "Intelligence";
             break;
     }
 }
 
 export function getPreparedSpellCount(class_name) {
+    const ability_handler = Client.Instance.ability_handler;
+    const ability_modifiers = ability_handler.getCharacterAbilityModifiers();
+
     const player_level = parseInt(getPlayerLevel());
     switch(class_name) {
-        case "Cleric":
-        case "Druid":
-            return player_level + parseInt(calculateWisdomMod());
+        case CLASSES.CLERIC:
+        case CLASSES.DRUID:
+            return player_level + parseInt(ability_modifiers[ABILITIES.WIS]);
             break;
-        case "Wizard":
-            return player_level + parseInt(calculateIntelligenceMod());
+        case CLASSES.WIZARD:
+            return player_level + parseInt(ability_modifiers[ABILITIES.INT]);
             break;
-        case "Paladin":
-            return Math.floor(player_level / 2) + calculateCharismaMod();
+        case CLASSES.PALADIN:
+            console.log(ability_modifiers);
+            return Math.floor(player_level / 2) + ability_modifiers[ABILITIES.CHA];
             break;
-        case "Bard":
+        case CLASSES.BARD:
             return spells_known.Bard[player_level - 1];
             break;
-        case "Warlock":
+        case CLASSES.WARLOCK:
             return spells_known.Warlock[player_level - 1];
-        case "Ranger":
+        case CLASSES.RANGER:
             return spells_known.Ranger[player_level - 1];
-        case "Sorcerer":
+        case CLASSES.SORCERER:
             return spells_known.Sorcerer[player_level - 1];
         default:
         return 0;
@@ -106,25 +111,29 @@ export function getPreparedSpellCount(class_name) {
 export function getPreparedCantripCount(class_name) {
     const player_level = getPlayerLevel();
     switch(class_name) {
-        case "Cleric":
+        case CLASSES.CLERIC:
             return cantrips_known.Cleric[player_level - 1];
-        case "Druid":
+        case CLASSES.DRUID:
             return cantrips_known.Druid[player_level - 1];
-        case "Wizard":
+        case CLASSES.WIZARD:
             return cantrips_known.Wizard[player_level - 1];
-        case "Paladin":
+        case CLASSES.PALADIN:
             return cantrips_known.Paladin[player_level - 1];
-        case "Bard":
+        case CLASSES.BARD:
             return cantrips_known.Bard[player_level - 1];
-        case "Warlock":
+        case CLASSES.WARLOCK:
             return cantrips_known.Warlock[player_level - 1];
-        case "Ranger":
+        case CLASSES.RANGER:
             return cantrips_known.Ranger[player_level - 1];
-        case "Sorcerer":
+        case CLASSES.SORCERER:
             return cantrips_known.Sorcerer[player_level - 1];
         default:
         return 0;
     }
+}
+
+function getPlayerLevel() {
+    return Client.Instance.classes_handler.getCharacterLevel();
 }
 
 const spells_known = {
