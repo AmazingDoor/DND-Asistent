@@ -288,8 +288,6 @@ export class InventoryManager {
         //set default data from the class chosen
         const class_data = this.classes_handler.getMainClassData();
 
-        console.log(class_data);
-
         const weapon_options = class_data.weapons.options;
         const armor_options = class_data.armor.options;
         const item_options = class_data.inventory.options;
@@ -299,6 +297,8 @@ export class InventoryManager {
         const starting_items = class_data.inventory.starting;
     
         const from = ITEM_SOURCES.CLASS;
+        
+        this.clearInventories(from);
 
         starting_weapons.forEach((weapon) => {
             const count = weapon.count;
