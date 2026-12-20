@@ -29,7 +29,7 @@ export class ClassesHandler {
     }
 
     getMainClassData() {
-        return PROFICIENCIES[this.main_class.getClassPage().class_id] || null;
+        return this.main_class.getClassPage().getClassData();
     }
 
     getMainClassTab() {
