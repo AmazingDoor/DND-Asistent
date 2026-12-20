@@ -93,6 +93,29 @@ export const warlock_pact_magic = {spell_slots: [
   [0, 0, 0, 0, 4], // Level 20
 ]};
 
+export const multi_class = {spell_slots: [
+  [2],
+  [3],
+  [4, 2],
+  [4, 3],
+  [4, 3, 2],
+  [4, 3, 3],
+  [4, 3, 3, 1],
+  [4, 3, 3, 2],
+  [4, 3, 3, 3, 1],
+  [4, 3, 3, 3, 2],
+  [4, 3, 3, 3, 2, 1],
+  [4, 3, 3, 3, 2, 1],
+  [4, 3, 3, 3, 2, 1, 1],
+  [4, 3, 3, 3, 2, 1, 1],
+  [4, 3, 3, 3, 2, 1, 1, 1],
+  [4, 3, 3, 3, 2, 1, 1, 1],
+  [4, 3, 3, 3, 2, 1, 1, 1 ,1],
+  [4, 3, 3, 3, 3, 1, 1, 1, 1],
+  [4, 3, 3, 3, 3, 2, 1, 1, 1],
+  [4, 3, 3, 3, 3, 2, 2, 1, 1]
+]};
+
 export const no_spells = {spell_slots: []}
 
 export function getMagicSlots(class_name) {
@@ -112,4 +135,29 @@ export function getMagicSlots(class_name) {
     } else {
         return [];
     }
+}
+
+export function getCasterType(class_id) {
+  const caster_types = {
+    [CLASSES.BARD]: CASTER_TYPES.FULL_CASTER,
+    [CLASSES.CLERIC]: CASTER_TYPES.FULL_CASTER,
+    [CLASSES.DRUID]: CASTER_TYPES.FULL_CASTER,
+    [CLASSES.SORCERER]: CASTER_TYPES.FULL_CASTER,
+    [CLASSES.WIZARD]: CASTER_TYPES.FULL_CASTER,
+    [CLASSES.PALADIN]: CASTER_TYPES.HALF_CASTER,
+    [CLASSES.RANGER]: CASTER_TYPES.HALF_CASTER,
+    [CLASSES.WARLOCK]: CASTER_TYPES.WARLOCK_PACT_MAGIC
+  }
+
+  if(class_id in caster_types) {
+    return caster_types[class_id];
+  }
+  return CASTER_TYPES.NONE;
+}
+
+export const CASTER_TYPES = {
+  FULL_CASTER: "FULL_CASTER",
+  HALF_CASTER: "HALF_CASTER",
+  WARLOCK_PACT_MAGIC: "WARLOCK_PACT_MAGIC",
+  NONE: "NONE"
 }
