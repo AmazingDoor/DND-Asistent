@@ -3,6 +3,7 @@ import { ABILITY_NAMES, CLASS_NAMES, CLASSES, SKILL_NAMES, SKILLS } from "../sha
 import { OptionSelect } from "../shared/option_dropdown.js";
 import { getMagicSlots } from "../shared/spell_caster_slot_map.js";
 import { getClassSpells, getPreparedCantripCount, getPreparedSpellCount, getSpellData } from "../shared/spell_data_filterer.js";
+import { saveInventory } from "./save_handler.js";
 import { InventoryManager } from "./utils/character_sheet/inventory_items.js";
 import { bus, EVENTS } from "./utils/event_bus.js";
 
@@ -112,6 +113,7 @@ export class ClassPage {
             InventoryManager.instance.setDefaultClassData();
         }
         await this.classes_hanlder.saveClasses();
+        await saveInventory();
         bus.publish(EVENTS.CLASS_CHANGED);
 
     }
