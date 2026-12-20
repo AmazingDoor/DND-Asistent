@@ -1,5 +1,6 @@
 import { PROFICIENCIES } from "../shared/class_proficiencies.js";
 import { CLASSES, SKILLS } from "../shared/data_enums.js";
+import { ClassPage } from "./class_page.js";
 import { ClassTab } from "./class_tab.js";
 import { saveClassData } from "./save_handler.js";
 import { EVENTS, bus } from "./utils/event_bus.js";
@@ -30,6 +31,56 @@ export class ClassesHandler {
         if(!option_available) {
             this.createClassTab();
         }
+    }
+
+    getSelectedSpells() {
+        const spells_set = new Set();
+
+        this.main_class.getClassPage().spells.filter(spell => spell.type !== ClassPage.SPELL_LIST_TYPES.SPELL_OPTION).forEach((spell) => {
+            spells_set.add(spell);
+        });
+
+        this.character_classes.forEach((c) => {
+            const class_page = c.getClassPage();
+            const spell_array = class_page.spells;
+            spell_array.filter(spell => spell.type !== ClassPage.SPELL_LIST_TYPES.SPELL_OPTION).forEach((spell) => {
+                spells_set.add(spell);
+            });
+        });
+
+        return [...spells_set];
+    }
+
+    getSelectedCantrips() {
+        const cantrips_set = new Set();
+
+        this.main_class.getClassPage().cantrips.filter(cantrip => cantrip.type !== ClassPage.SPELL_LIST_TYPES.SPELL_OPTION).forEach((cantrip) => {
+            cantrips_set.add(cantrip);
+        });
+
+        this.character_classes.forEach((c) => {
+            const class_page = c.getClassPage();
+            const cantrip_array = class_page.cantrips;
+            cantrip_array.filter(cantrip => cantrip.type !== ClassPage.SPELL_LIST_TYPES.SPELL_OPTION).forEach((cantrip) => {
+                cantrips_set.add(cantrip);
+            });
+        });
+
+        return [...cantrips_set];
+    }
+
+    updateSpellOptions() {
+        this.main_class.getClassPage().updateSpellOptionLists();
+        this.character_classes.forEach((c) => {
+            c.getClassPage().updateSpellOptionLists();
+        });
+    }
+
+    updateCantripOptions(cantrip_options) {
+        this.main_class.getClassPage().updateCantripOptionLists(cantrip_options);
+        this.character_classes.forEach((c) => {
+            c.getClassPage().updateCantripOptionLists(cantrip_options);
+        });
     }
 
     getMainClassData() {

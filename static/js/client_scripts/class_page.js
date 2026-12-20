@@ -32,6 +32,9 @@ export class ClassPage {
         this.updateTabName = update_tab_name;
         this.classes_hanlder = classes_hanlder;
 
+        this.linked_spell_options = [];
+        this.linked_cantrip_options = [];
+
         this.main_div = document.createElement('div');
         document.querySelector("#class-pages").appendChild(this.main_div);
 
@@ -60,6 +63,9 @@ export class ClassPage {
         this.class_level = 1;
         this.spell_slots = [];
         this.class_id = CLASSES.OPTION;
+
+        this.linked_spell_options = [];
+        this.linked_cantrip_options = [];
     }
 
     createMainContainers() {
@@ -152,7 +158,9 @@ export class ClassPage {
     buildSpells() {
         this.spell_container.innerHTML = '';
         //get cantrip and spell options
-        let [cantrip_option_array, spell_option_array] = getClassSpells(this.class_id);
+        let [a, b] = getClassSpells(this.class_id);
+        this.spell_option_array = b;
+        this.cantrip_option_array = a;
 
         //number of spells that can be prepared
         const prepared_spell_count = getPreparedSpellCount(this.class_id);
@@ -160,9 +168,12 @@ export class ClassPage {
         inner_spell_container.classList.add("spell-container");
         this.spell_container.appendChild(inner_spell_container);
 
+        const current_spells = this.classes_hanlder.getSelectedSpells();
+
         let spell_options = [];
-        if(spell_option_array !== null) {
-            spell_options = spell_option_array.map((spell_dict) => ({id: spell_dict.name, value: spell_dict.name}));
+        if(this.spell_option_array !== null) {
+            spell_options = this.spell_option_array.filter(spell_option_dict => !current_spells.some(chosen_spell => spell_option_dict.name == chosen_spell.data.name))
+            .map((spell_dict) => ({id: spell_dict.name, value: spell_dict.name}));
         }
 
         for(let e = 0; e < prepared_spell_count; e++) {
@@ -176,6 +187,7 @@ export class ClassPage {
             }
             const spell_option = new OptionSelect(spell_options, async (option) => await this.onSpellSelected(option, e), spell_text);
             spell_option.addTo(inner_spell_container);
+            this.linked_spell_options.push(spell_option);
         }
 
     }
@@ -184,16 +196,18 @@ export class ClassPage {
         this.cantrip_container.innerHTML = '';
 
         //get cantrip and spell options
-        let [cantrip_option_array, spell_option_array] = getClassSpells(this.class_id);
 
         const prepared_cantrip_count = getPreparedCantripCount(this.class_id);
         const inner_cantrip_container = document.createElement('div');
         inner_cantrip_container.classList.add("spell-container");
         this.cantrip_container.appendChild(inner_cantrip_container);
 
+        const current_cantrips = this.classes_hanlder.getSelectedCantrips();
+
         let cantrip_options = [];
-        if(cantrip_option_array !== null) {
-            cantrip_options = cantrip_option_array.map((cantrip_dict) => ({id: cantrip_dict.name, value: cantrip_dict.name}));
+        if(this.cantrip_option_array !== null) {
+            cantrip_options = this.cantrip_option_array.filter((cantrip_option_dict) => !current_cantrips.some(chosen_cantrip => cantrip_option_dict.name == chosen_cantrip.data.name))
+            .map((cantrip_dict) => ({id: cantrip_dict.name, value: cantrip_dict.name}));
         }
 
         for(let e = 0; e < prepared_cantrip_count; e++) {
@@ -207,6 +221,7 @@ export class ClassPage {
             }
             const cantrip_option = new OptionSelect(cantrip_options, async (option) => await this.onCantripSelected(option, e), cantrip_text);
             cantrip_option.addTo(inner_cantrip_container);
+            this.linked_cantrip_options.push(cantrip_option);
         }
     }
 
@@ -215,6 +230,9 @@ export class ClassPage {
         const spell_data = getSpellData(this.class_id, option_id);
         const spell = ClassPage.createSpellType(ClassPage.SPELL_LIST_TYPES.SPELL, spell_data);
         this.spells[e] = spell;
+
+        this.classes_hanlder.updateSpellOptions();
+
         await this.classes_hanlder.saveClasses();
     }
 
@@ -223,7 +241,38 @@ export class ClassPage {
         const cantrip_data = getSpellData(this.class_id, option_id);
         const cantrip = ClassPage.createSpellType(ClassPage.SPELL_LIST_TYPES.SPELL, cantrip_data);
         this.cantrips[e] = cantrip;
+
+        this.classes_hanlder.updateCantripOptions();
+
         await this.classes_hanlder.saveClasses();
+    }
+
+    updateSpellOptionLists() {
+        const current_spells = this.classes_hanlder.getSelectedSpells();
+
+        let spell_options = [];
+        if(this.spell_option_array !== null) {
+            spell_options = this.spell_option_array.filter(spell_option_dict => !current_spells.some(selected_spell => selected_spell.data.name == spell_option_dict.name))
+            .map((spell_dict) => ({id: spell_dict.name, value: spell_dict.name}));
+        }
+
+        this.linked_spell_options.forEach((option) => {
+            option.setOptions(spell_options);
+        });
+    }
+
+    updateCantripOptionList() {
+        const current_cantrips = this.classes_hanlder.getSelectedCantrips();
+
+        let cantrip_options = [];
+        if(this.cantrip_option_array !== null) {
+            cantrip_options = this.cantrip_option_array.filter(cantrip_option_dict => !current_cantrips.some(selected_cantrip => selected_cantrip.data.name == cantrip_option_dict.name))
+            .map((cantrip_dict) => ({id: cantrip_dict.name, value: cantrip_dict.name}));
+        }
+
+        this.linked_cantrip_options.forEach((option) => {
+            option.setOptions(cantrip_options);
+        });
     }
 
     buildClassStatSection() {
