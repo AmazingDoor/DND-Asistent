@@ -52,6 +52,7 @@ export class ClassPage {
     }
 
     resetPage() {
+        this.spells = [];
         this.chosen_skills = [];
         this.default_skills = [];
         this.saving_throws = [];
@@ -93,11 +94,12 @@ export class ClassPage {
         }
 
         this.buildCharacterClass();
-        bus.publish(EVENTS.CLASS_CHANGED);
         if(this.classes_hanlder.getMainClassTab().getClassPage() == this) {
             InventoryManager.instance.setDefaultClassData();
         }
         await this.classes_hanlder.saveClasses();
+        bus.publish(EVENTS.CLASS_CHANGED);
+
     }
 
     buildCharacterClass() {

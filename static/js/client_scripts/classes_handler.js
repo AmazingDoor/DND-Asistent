@@ -2,11 +2,15 @@ import { PROFICIENCIES } from "../shared/class_proficiencies.js";
 import { CLASSES, SKILLS } from "../shared/data_enums.js";
 import { ClassTab } from "./class_tab.js";
 import { saveClassData } from "./save_handler.js";
+import { EVENTS, bus } from "./utils/event_bus.js";
 import { emitSignal, getSocket } from "./utils/socket_emitter.js";
 
 
 export class ClassesHandler {
     constructor(socket) {
+        const build_spell_section_subscriptions = [EVENTS.CLASS_CHANGED];
+        bus.subscribeToEvents(build_spell_section_subscriptions, () => {this.handleSpellBuilding()});
+
         this.socket = socket;
         this.character_classes = [];
         this.main_class = new ClassTab(this, true);
