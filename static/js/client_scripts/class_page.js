@@ -2,7 +2,7 @@ import { PROFICIENCIES } from "../shared/class_proficiencies.js";
 import { ABILITY_NAMES, CLASS_NAMES, CLASSES, SKILL_NAMES, SKILLS } from "../shared/data_enums.js";
 import { OptionSelect } from "../shared/option_dropdown.js";
 import { getMagicSlots } from "../shared/spell_caster_slot_map.js";
-import { getClassSpells, getPreparedSpellCount, getSpellData } from "../shared/spell_data_filterer.js";
+import { getClassSpells, getPreparedCantripCount, getPreparedSpellCount, getSpellData } from "../shared/spell_data_filterer.js";
 import { InventoryManager } from "./utils/character_sheet/inventory_items.js";
 import { bus, EVENTS } from "./utils/event_bus.js";
 
@@ -53,6 +53,7 @@ export class ClassPage {
 
     resetPage() {
         this.spells = [];
+        this.cantrips = [];
         this.chosen_skills = [];
         this.default_skills = [];
         this.saving_throws = [];
@@ -66,12 +67,13 @@ export class ClassPage {
         this.hit_die_container = document.createElement('div');
         this.saving_throw_container = document.createElement('div');
         this.spell_container = document.createElement('div');
+        this.cantrip_container = document.createElement('div');
         this.weapon_proficiency_container = document.createElement('div');
         this.armor_proficiency_container = document.createElement('div');
         this.tool_container = document.createElement('div');
         this.skill_container = document.createElement('div');
 
-        [this.select_class_container, this.hit_die_container, this.saving_throw_container, this.spell_container, this.weapon_proficiency_container,
+        [this.select_class_container, this.hit_die_container, this.saving_throw_container, this.spell_container, this.cantrip_container, this.weapon_proficiency_container,
             this.armor_proficiency_container, this.tool_container, this.skill_container
         ].forEach((container) => {this.main_div.appendChild(container);});
     }
@@ -91,6 +93,12 @@ export class ClassPage {
         for(let i = 0; i < prepared_spell_count; i++) {
             const spell_option = ClassPage.createSpellType(ClassPage.SPELL_LIST_TYPES.SPELL_OPTION);
             this.spells.push(spell_option);
+        }
+        
+        const prepared_cantrip_count = getPreparedCantripCount(this.class_id);
+        for(let i = 0; i < prepared_cantrip_count; i++) {
+            const cantrip_option = ClassPage.createSpellType(ClassPage.SPELL_LIST_TYPES.SPELL_OPTION);
+            this.cantrips.push(cantrip_option);
         }
 
         this.buildCharacterClass();
@@ -138,13 +146,13 @@ export class ClassPage {
 
         const max_spell_level = spell_slot_map.length;
         this.buildSpells();
+        this.buildCantrips();
     }
 
     buildSpells() {
         this.spell_container.innerHTML = '';
         //get cantrip and spell options
         let [cantrip_option_array, spell_option_array] = getClassSpells(this.class_id);
-        console.log(spell_option_array);
 
         //number of spells that can be prepared
         const prepared_spell_count = getPreparedSpellCount(this.class_id);
@@ -160,14 +168,46 @@ export class ClassPage {
         for(let e = 0; e < prepared_spell_count; e++) {
             let spell_text = "Select Spell";
             if(this.spells.length > 0) {
-                if(this.spells[e].type !== ClassPage.SPELL_LIST_TYPES.SPELL_OPTION) {
-                    spell_text = this.spells[e].data.name;
+                if(this.spells[e] !== undefined) {
+                    if(this.spells[e].type !== ClassPage.SPELL_LIST_TYPES.SPELL_OPTION) {
+                        spell_text = this.spells[e].data.name;
+                    }
                 }
             }
-            const class_dropdown = new OptionSelect(spell_options, (option) => this.onSpellSelected(option, e), spell_text);
-            class_dropdown.addTo(inner_spell_container);
+            const spell_option = new OptionSelect(spell_options, async (option) => await this.onSpellSelected(option, e), spell_text);
+            spell_option.addTo(inner_spell_container);
         }
 
+    }
+
+    buildCantrips() {
+        this.cantrip_container.innerHTML = '';
+
+        //get cantrip and spell options
+        let [cantrip_option_array, spell_option_array] = getClassSpells(this.class_id);
+
+        const prepared_cantrip_count = getPreparedCantripCount(this.class_id);
+        const inner_cantrip_container = document.createElement('div');
+        inner_cantrip_container.classList.add("spell-container");
+        this.cantrip_container.appendChild(inner_cantrip_container);
+
+        let cantrip_options = [];
+        if(cantrip_option_array !== null) {
+            cantrip_options = cantrip_option_array.map((cantrip_dict) => ({id: cantrip_dict.name, value: cantrip_dict.name}));
+        }
+
+        for(let e = 0; e < prepared_cantrip_count; e++) {
+            let cantrip_text = "Select Cantrip";
+            if(this.cantrips.length > 0) {
+                if(this.cantrips[e] !== undefined) {
+                    if(this.cantrips[e].type !== ClassPage.SPELL_LIST_TYPES.SPELL_OPTION) {
+                        cantrip_text = this.cantrips[e].data.name;
+                    }
+                }
+            }
+            const cantrip_option = new OptionSelect(cantrip_options, async (option) => await this.onCantripSelected(option, e), cantrip_text);
+            cantrip_option.addTo(inner_cantrip_container);
+        }
     }
 
     async onSpellSelected(option, e) {
@@ -175,6 +215,14 @@ export class ClassPage {
         const spell_data = getSpellData(this.class_id, option_id);
         const spell = ClassPage.createSpellType(ClassPage.SPELL_LIST_TYPES.SPELL, spell_data);
         this.spells[e] = spell;
+        await this.classes_hanlder.saveClasses();
+    }
+
+    async onCantripSelected(option, e) {
+        const option_id = option.option_id;
+        const cantrip_data = getSpellData(this.class_id, option_id);
+        const cantrip = ClassPage.createSpellType(ClassPage.SPELL_LIST_TYPES.SPELL, cantrip_data);
+        this.cantrips[e] = cantrip;
         await this.classes_hanlder.saveClasses();
     }
 
