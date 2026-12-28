@@ -7,6 +7,8 @@ import os
 import shutil
 
 
+global CURRENT_CAMPAIGN
+
 @socketio.on('create_campaign')
 def create_campaign(data):
     global PLAYERS_FOLDER, TRAPS_FOLDER, IMGS_FOLDER, COMBAT_FOLDER, CURRENT_CAMPAIGN
@@ -29,6 +31,9 @@ def create_campaign(data):
         allow_early_clients()
         emit('create_campaign_success', room=DM_SID)
 
+
+def get_current_campaign():
+    return CURRENT_CAMPAIGN
 
 @socketio.on('get_campaigns')
 def get_campaigns():

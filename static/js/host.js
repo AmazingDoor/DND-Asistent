@@ -7,6 +7,8 @@ import {add_image_to_host} from './host_scripts/image_handler.js';
 import {combatUpdatePlayerHealth, setPlayerHealth} from './host_scripts/combat/health_handler.js';
 import {updatePlayerAC, manageCombat} from './combat.js';
 import {updateMaxHealth, hostUpdateMaxHealth} from './host_scripts/combat/health_section_builder.js';
+import { getQROverlay } from './host_scripts/qr_code_page.js';
+
 const socket = io({
     transports: ["websocket"],
     query: { role: "host" } });
@@ -16,12 +18,24 @@ const clientMap = {};
 let clientCount = 0;
 const tabMap = {};
 const clientToTab = {};
+let campaign_name = "";
 
 document.addEventListener("DOMContentLoaded", function () {
     socket.emit('host_page_load');
     document.querySelector("#manageCombatButton").addEventListener("click", function() {manageCombat()});
     document.querySelector("#close-combat-overlay-button").addEventListener("click", function() {manageCombat()});
 });
+
+function setOverlay(element) {
+  const overlay_container = document.querySelector("#overlay-container");
+  overlay_container.textContent = '';
+  overlay_container.appendChild(element);
+}
+
+function removeOverlay() {
+  const overlay_container = document.querySelector("#overlay-container");
+  overlay_container.textContent = '';
+}
 
 function showTabAndMark(event, char_id, tab_id, button_id) {
     let change_tab = true;
@@ -321,6 +335,18 @@ socket.on('add_ip_text', data => {
     const txt = `Connect players on: ${ip}`;
     p.textContent = txt;
     div.appendChild(p);
+    p.addEventListener("click", async () => {
+      const overlay = await getQROverlay(campaign_name);
+      overlay.querySelector(".close-overlay-button").addEventListener("click", () => {
+        removeOverlay();
+      });
+      setOverlay(overlay);
+    });
+    p.classList.add("clickable");
+});
+
+socket.on("set_campaign_name", data => {
+  campaign_name = data.name;
 });
 
 socket.on('client_update_max_health', data => {

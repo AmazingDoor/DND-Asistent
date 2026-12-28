@@ -1,3 +1,4 @@
+import base64
 from functools import wraps
 
 from flask import Flask, render_template, request, jsonify, session
@@ -19,6 +20,8 @@ import atexit
 import signal
 import sys
 import logging
+import qrcode
+import io
 import string
 
 '''IMPORTANT IMPORTS'''
@@ -162,6 +165,17 @@ def handle_connect():
         set_dm_sid(DM_SID)
 
 
+@socketio.on('require-qr-code')
+def get_qr_code():
+    qr_code_image = qrcode.make(f"https://{IPV4}:{PORT}")
+    with io.BytesIO() as buffer:
+        qr_code_image.save(buffer, format="PNG")
+
+        emit("qr-code-generated", {
+            "image": buffer.getvalue()
+        })
+
+
 def get_ipv4_address():
     try:
         # Create a dummy socket connection to get local IP
@@ -201,6 +215,7 @@ def setupServer():
     set_ip_and_port(IPV4, PORT)
     print(f"Clients connect to: {IPV4}:{PORT}")
     url = f"http://{IPV4}:{PORT}?role=host"
+    cwd = os.getcwd()
     webbrowser.open(url)
     socketio.run(app, host=host, port=PORT, allow_unsafe_werkzeug=True)
 

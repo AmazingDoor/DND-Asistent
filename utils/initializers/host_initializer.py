@@ -3,6 +3,7 @@ from utils.host_connection_handler import get_dm_sid
 from utils.file_manager import get_players_folder, get_traps_folder
 from utils.socket_factory import socketio, emit
 from utils.combat_manager import load_combats
+from utils.campaign_manager import get_current_campaign
 import os
 
 IPV4 = None
@@ -20,6 +21,7 @@ def host_page_load():
     PLAYERS_FOLDER = get_players_folder()
     # Tell the host to create a tab for the client
     txt = str(IPV4)+ ":" + str(PORT)
+    emit("set_campaign_name", {"name": get_current_campaign()})
     emit('add_ip_text', {'ip': txt}, room=DM_SID)
     players = [f for f in os.listdir(PLAYERS_FOLDER)]
     for player in players:
