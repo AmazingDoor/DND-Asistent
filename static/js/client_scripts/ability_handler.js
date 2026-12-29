@@ -147,8 +147,6 @@ export class AbilityHandler {
 
     getCharacterAbilityModifiers() {
         //Ability modifiers, not saving throw modifiers
-        const prof_bonus = this.classes_handler.getProficiencyBonus();
-
         const race_ability_bonuses = this.race_handler.abilities;
 
         let race_str_mod = 0;

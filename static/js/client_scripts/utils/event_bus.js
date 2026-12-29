@@ -55,7 +55,8 @@ export const EVENTS = {
     WEAPON_EQUIPPED: "weapon_equipped",
     ARMOR_EQUIPPED: "armor_equipped",
     CURRENCY_CHANGED: "currency_changed",
-    CLASS_TAB_CHANGED: "class_tab_changed"
+    CLASS_TAB_CHANGED: "class_tab_changed",
+    CLASS_LEVEL_CHANGED: "class_level_changed"
 
 };
 

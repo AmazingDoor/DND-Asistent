@@ -77,32 +77,31 @@ export function getSpellCastingAbilityModifier(class_name) {
     }
 }
 
-export function getPreparedSpellCount(class_name) {
+export function getPreparedSpellCount(class_name, class_level) {
     const ability_handler = Client.Instance.ability_handler;
     const ability_modifiers = ability_handler.getCharacterAbilityModifiers();
 
-    const player_level = parseInt(getPlayerLevel());
     switch(class_name) {
         case CLASSES.CLERIC:
         case CLASSES.DRUID:
-            return player_level + parseInt(ability_modifiers[ABILITIES.WIS]);
+            return class_level + parseInt(ability_modifiers[ABILITIES.WIS]);
             break;
         case CLASSES.WIZARD:
-            return player_level + parseInt(ability_modifiers[ABILITIES.INT]);
+            return class_level + parseInt(ability_modifiers[ABILITIES.INT]);
             break;
         case CLASSES.PALADIN:
             console.log(ability_modifiers);
-            return Math.floor(player_level / 2) + ability_modifiers[ABILITIES.CHA];
+            return Math.floor(class_level / 2) + ability_modifiers[ABILITIES.CHA];
             break;
         case CLASSES.BARD:
-            return spells_known.Bard[player_level - 1];
+            return spells_known.Bard[class_level - 1];
             break;
         case CLASSES.WARLOCK:
-            return spells_known.Warlock[player_level - 1];
+            return spells_known.Warlock[class_level - 1];
         case CLASSES.RANGER:
-            return spells_known.Ranger[player_level - 1];
+            return spells_known.Ranger[class_level - 1];
         case CLASSES.SORCERER:
-            return spells_known.Sorcerer[player_level - 1];
+            return spells_known.Sorcerer[class_level - 1];
         default:
         return 0;
     }

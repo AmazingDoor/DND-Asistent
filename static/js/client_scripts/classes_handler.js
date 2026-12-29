@@ -164,6 +164,7 @@ export class ClassesHandler {
 
     getCharacterLevel() {
         let level = 0;
+        level += this.main_class.getClassPage().class_level;
         this.character_classes.forEach((class_tab) => {
             const class_page = class_tab.getClassPage();
             level += class_page.class_level;

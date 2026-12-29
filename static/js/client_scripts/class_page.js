@@ -36,6 +36,9 @@ export class ClassPage {
         this.linked_spell_options = [];
         this.linked_cantrip_options = [];
 
+        const handle_spell_building_subscriptions = [EVENTS.CLASS_LEVEL_CHANGED];
+        bus.subscribeToEvents(handle_spell_building_subscriptions, () => {this.handleSpellBuilding();});
+
         this.main_div = document.createElement('div');
         document.querySelector("#class-pages").appendChild(this.main_div);
 
@@ -70,7 +73,7 @@ export class ClassPage {
     }
 
     createMainContainers() {
-        this.select_class_container = document.createElement('div');
+        this.basic_class_data_container = document.createElement('div');
         this.hit_die_container = document.createElement('div');
         this.saving_throw_container = document.createElement('div');
         this.spell_container = document.createElement('div');
@@ -80,9 +83,16 @@ export class ClassPage {
         this.tool_container = document.createElement('div');
         this.skill_container = document.createElement('div');
 
-        [this.select_class_container, this.hit_die_container, this.saving_throw_container, this.spell_container, this.cantrip_container, this.weapon_proficiency_container,
+        [this.basic_class_data_container, this.hit_die_container, this.saving_throw_container, this.spell_container, this.cantrip_container, this.weapon_proficiency_container,
             this.armor_proficiency_container, this.tool_container, this.skill_container
         ].forEach((container) => {this.main_div.appendChild(container);});
+        
+        this.select_class_container = document.createElement('div');
+        this.basic_class_data_container.appendChild(this.select_class_container);
+
+        this.class_level_container = document.createElement('div');
+        this.basic_class_data_container.appendChild(this.class_level_container);
+
     }
 
     getClassData() {
@@ -165,7 +175,7 @@ export class ClassPage {
         this.cantrip_option_array = a;
 
         //number of spells that can be prepared
-        const prepared_spell_count = getPreparedSpellCount(this.class_id);
+        const prepared_spell_count = getPreparedSpellCount(this.class_id, this.class_level);
         const inner_spell_container = document.createElement('div');
         inner_spell_container.classList.add("spell-container");
         this.spell_container.appendChild(inner_spell_container);
@@ -280,6 +290,18 @@ export class ClassPage {
     buildClassStatSection() {
         const class_data = PROFICIENCIES[this.class_id];
         if(class_data == null) {return;}
+
+        const class_level_input = document.createElement('input');
+        class_level_input.type = "number";
+        class_level_input.value = this.class_level;
+        class_level_input.addEventListener("change", async (event) => {
+            this.class_level = Number(event.target.value);
+            await this.classes_hanlder.saveClasses();
+            bus.publish(EVENTS.CLASS_LEVEL_CHANGED);
+        });
+
+        this.class_level_container.appendChild(class_level_input);
+
 
         const saving_throw_ids = class_data.saving_throws;
         const weapon_proficiencies = class_data.weapons.proficiencies;
