@@ -2,9 +2,10 @@ import { PROFICIENCIES } from "../shared/class_proficiencies.js";
 import { ABILITY_NAMES, CLASS_NAMES, CLASSES, SKILL_NAMES, SKILLS } from "../shared/data_enums.js";
 import { OptionSelect } from "../shared/option_dropdown.js";
 import { getMagicSlots } from "../shared/spell_caster_slot_map.js";
-import { getClassSpells, getPreparedCantripCount, getPreparedSpellCount, getSpellData } from "../shared/spell_data_filterer.js";
+import { getClassSpells, getMaxSpellLevel, getPreparedCantripCount, getPreparedSpellCount, getSpellData } from "../shared/spell_data_filterer.js";
 import { saveInventory } from "./save_handler.js";
 import { InventoryManager } from "./utils/character_sheet/inventory_items.js";
+import { updateData } from "./utils/character_sheet/page_builders/sub_builders/combat_builder.js";
 import { bus, EVENTS } from "./utils/event_bus.js";
 
 export class ClassPage {
@@ -15,6 +16,7 @@ export class ClassPage {
     }
 
     static createSpellType(spell_type, spell_data=null) {
+        //Create a spell object that can be pushed to this.spells array
         return {type: spell_type, data: spell_data}
     }
 
@@ -73,10 +75,12 @@ export class ClassPage {
     }
 
     getSpellsData() {
+        //return the array of {type: SPELL_LIST_TYPE, data: spell_data}
         return this.spells;
     }
 
     createMainContainers() {
+        //Creates main containers for building the page
         this.basic_class_data_container = document.createElement('div');
         this.hit_die_container = document.createElement('div');
         this.saving_throw_container = document.createElement('div');
@@ -100,18 +104,48 @@ export class ClassPage {
     }
 
     getClassData() {
+        //return the default class data of the current class
         return PROFICIENCIES[this.class_id];
     }
 
     getClassPreparedSpellCount() {
+        //returns the number of spells the current class can prepare at the current class level
         return getPreparedSpellCount(this.class_id, this.class_level);
     }
 
     getClassPreparedCantripCount() {
+        //returns the number of cantrips the ccurrent class can prepare at the current class level
         return getPreparedCantripCount(this.class_id, this.class_level);
     }
 
+    ensureSpellArrayLength() {
+        /*Make sure the spell array is the right size*/
+        const array_size = this.getClassPreparedSpellCount();
+        if(this.spells.length < array_size) {
+            while (this.spells.length < array_size) {
+                this.spells.push(ClassPage.createSpellType(ClassPage.SPELL_LIST_TYPES.SPELL_OPTION));
+            }
+        }
+        else if(this.spells.length > array_size) {
+            this.spells.length = array_size;
+        }
+    }
+
+    ensureCantripArrayLength() {
+        /*make sure the cantrip array is the right size*/
+        const array_size = this.getClassPreparedCantripCount();
+        if(this.spells.length < array_size) {
+            while (this.cantrips.length < array_size) {
+                this.cantrips.push(ClassPage.createSpellType(ClassPage.SPELL_LIST_TYPES.SPELL_OPTION))
+            }
+        }
+        else if(this.cantrips.length > array_size) {
+            this.cantrips.length = array_size;
+        }
+    }
+
     async optionSelected(value) {
+        //runs when a class is selected
         this.resetPage();
         let tab_name_text = value.getOptionValue();
         this.updateTabName?.(tab_name_text);
@@ -151,13 +185,19 @@ export class ClassPage {
         } else {
             this.buildWizardSpellSection();
         }
+        updateData();
     }
 
     buildWizardSpellSection() {
+        /*
+            -Builds the spell section for the wizard class
+            -This is to allow for players to select spells from spell books rather than prepareing them like other classes
+        */
         console.warn("Wizard Spell Section Not Implemented");
     }
 
     buildSpellSection() {
+        /*Build spell section of every class the prepares spells normally*/
         //Get spells slot count for each character level (spells and cantrips)
         this.spell_slots = getMagicSlots(this.class_id);
         const player_level = this.classes_hanlder.getCharacterLevel();
@@ -180,6 +220,7 @@ export class ClassPage {
     }
 
     buildSpells() {
+        /*create the spell options on the class page*/
         this.spell_container.innerHTML = '';
         //get cantrip and spell options
         let [a, b] = getClassSpells(this.class_id);
@@ -193,30 +234,26 @@ export class ClassPage {
         this.spell_container.appendChild(inner_spell_container);
 
         const current_spells = this.classes_hanlder.getSelectedSpells();
+        const spells_available_at_level = this.getAvailableSpellsAtLevel();
 
-        let spell_options = [];
-        if(this.spell_option_array !== null) {
-            spell_options = this.spell_option_array.filter(spell_option_dict => !current_spells.some(chosen_spell => spell_option_dict.name == chosen_spell.data.name))
-            .map((spell_dict) => ({id: spell_dict.name, value: spell_dict.name}));
-        }
+        const spell_options = spells_available_at_level.filter(spell_option_dict => !current_spells.some(chosen_spell => spell_option_dict.name == chosen_spell.data.name))
+        .map((spell_dict) => ({id: spell_dict.name, value: spell_dict.name}));
 
-        for(let e = 0; e < prepared_spell_count; e++) {
+        this.spells.forEach((spell, e) => {
             let spell_text = "Select Spell";
-            if(this.spells.length > 0) {
-                if(this.spells[e] !== undefined) {
-                    if(this.spells[e].type !== ClassPage.SPELL_LIST_TYPES.SPELL_OPTION) {
-                        spell_text = this.spells[e].data.name;
-                    }
-                }
+            if(spell.type !== ClassPage.SPELL_LIST_TYPES.SPELL_OPTION) {
+                const spell_data = spell.data;
+                spell_text = spell_data.name;
             }
             const spell_option = new OptionSelect(spell_options, async (option) => await this.onSpellSelected(option, e), spell_text);
             spell_option.addTo(inner_spell_container);
             this.linked_spell_options.push(spell_option);
-        }
+        });
 
     }
 
     buildCantrips() {
+        /*create the cantrip options on the class page*/
         this.cantrip_container.innerHTML = '';
 
         //get cantrip and spell options
@@ -250,6 +287,7 @@ export class ClassPage {
     }
 
     async onSpellSelected(option, e) {
+        /*runs when a spell gets selected */
         const option_id = option.option_id;
         const spell_data = getSpellData(this.class_id, option_id);
         const spell = ClassPage.createSpellType(ClassPage.SPELL_LIST_TYPES.SPELL, spell_data);
@@ -258,9 +296,11 @@ export class ClassPage {
         this.classes_hanlder.updateSpellOptions();
 
         await this.classes_hanlder.saveClasses();
+        bus.publish(EVENTS.SPELL_PREPARED);
     }
 
     async onCantripSelected(option, e) {
+        /*runs when a cantrip gets selected*/
         const option_id = option.option_id;
         const cantrip_data = getSpellData(this.class_id, option_id);
         const cantrip = ClassPage.createSpellType(ClassPage.SPELL_LIST_TYPES.SPELL, cantrip_data);
@@ -269,16 +309,25 @@ export class ClassPage {
         this.classes_hanlder.updateCantripOptions();
 
         await this.classes_hanlder.saveClasses();
+        bus.publish(EVENTS.CANTRIP_PREPARED);
+    }
+
+    getAvailableSpellsAtLevel() {
+        /*return all class spells available at current level*/
+        const max_spell_level = getMaxSpellLevel(this.class_id, this.class_level);
+        if(this.spell_option_array !== null) {
+            return this.spell_option_array.filter(spell_data => spell_data.level <= max_spell_level);
+        }
+        return [];
     }
 
     updateSpellOptionLists() {
+        /*update the options of all the spells on the page so the same spell can not be selected twice*/
         const current_spells = this.classes_hanlder.getSelectedSpells();
+        const spell_options_at_level = this.getAvailableSpellsAtLevel();
 
-        let spell_options = [];
-        if(this.spell_option_array !== null) {
-            spell_options = this.spell_option_array.filter(spell_option_dict => !current_spells.some(selected_spell => selected_spell.data.name == spell_option_dict.name))
-            .map((spell_dict) => ({id: spell_dict.name, value: spell_dict.name}));
-        }
+        const spell_options = spell_options_at_level.filter(spell_option_dict => !current_spells.some(selected_spell => (selected_spell.data.name == spell_option_dict.name)))
+        .map((spell_dict) => ({id: spell_dict.name, value: spell_dict.name}));
 
         this.linked_spell_options.forEach((option) => {
             option.setOptions(spell_options);
@@ -286,6 +335,7 @@ export class ClassPage {
     }
 
     updateCantripOptionList() {
+        /*update the options of all the cantirps on the page so the same cantrip can not be selected twice*/
         const current_cantrips = this.classes_hanlder.getSelectedCantrips();
 
         let cantrip_options = [];
@@ -300,7 +350,8 @@ export class ClassPage {
     }
 
     buildClassStatSection() {
-        const class_data = PROFICIENCIES[this.class_id];
+        /*build the section containing the class stats*/
+        const class_data = this.getClassData();
         if(class_data == null) {return;}
 
         const class_level_input = document.createElement('input');
@@ -308,6 +359,8 @@ export class ClassPage {
         class_level_input.value = this.class_level;
         class_level_input.addEventListener("change", async (event) => {
             this.class_level = Number(event.target.value);
+            this.ensureSpellArrayLength();
+            this.ensureCantripArrayLength();
             await this.classes_hanlder.saveClasses();
             bus.publish(EVENTS.CLASS_LEVEL_CHANGED);
         });
@@ -320,6 +373,8 @@ export class ClassPage {
         const armor_proficiencies = class_data.armor.proficiencies;
         const tools = class_data.tools;
         const skill_option_count = class_data.skills[0];
+        
+        //add skill options to skills array
         for(let i = 0; i < skill_option_count; i++) {
             if(this.chosen_skills.length < i + 1) {
                 this.chosen_skills.push(SKILLS.OPTION);

@@ -225,7 +225,6 @@ class CombatSpell {
 
         let player_level = Client.Instance.classes_handler.getCharacterLevel(); - 1;
         let max_spell_level_array = getMagicSlots(class_id);
-        console.log(class_id);
         max_spell_level = max_spell_level_array.spell_slots[player_level].length;
 
         this.damage_num = document.createElement('t3');

@@ -20,14 +20,13 @@ export function getSpellData(class_name, spell_name) {
     return [...spells, ...cantrips].find((spell) => spell.name === spell_name) ?? null;
 }
 
-export function getMaxSpellLevel() {
-    const spell_slots = getMagicSlots(getClassName());
-    const player_level = getPlayerLevel();
+export function getMaxSpellLevel(class_id, class_level) {
+    const spell_slots = getMagicSlots(class_id);
 
     const spell_slot_map_object = spell_slots.spell_slots;
     let spell_slot_map = [];
     if(spell_slot_map_object !== undefined) {
-        spell_slot_map = spell_slot_map_object[player_level - 1] || [];
+        spell_slot_map = spell_slot_map_object[class_level - 1] || [];
     }
 
     return spell_slot_map.length;
