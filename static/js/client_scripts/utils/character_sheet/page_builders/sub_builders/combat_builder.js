@@ -2,10 +2,11 @@ import { getSpellCastingAbilityScore, getCharacterAbilityModifiers} from "../../
 import { getSpellData, getClassName, isUsingSpellbook, getCurrentSpellSlots, setCurrentSpellSlots, getCantripData, getConcentration, setConcentration, decrementCurrentSpells } from "../../mappers/class_mapper.js";
 import { saveClassData } from "../../../../save_handler.js";
 import { getMagicSlots } from "../../../../../shared/spell_caster_slot_map.js";
-import { getPlayerLevel } from "../../../../player_level_handler.js";
 import { getPreparedCantripCount, getPreparedSpellCount } from "../../../../../shared/spell_data_filterer.js";
 import { bus, EVENTS, INITIAL_EVENTS, SAVE_EVENTS } from "../../../event_bus.js";
 import { InventoryManager } from "../../inventory_items.js";
+import { Client } from "../../../../../client.js";
+import { ClassPage } from "../../../../class_page.js";
 
 
 const concentrationSpellName = document.getElementById('concentration-spell-name');
@@ -16,19 +17,18 @@ const resetSpellsButton = document.getElementById('reset-spell-slots-button');
 
 const cantrip_display_list = document.getElementById('combat-cantrip-display-list');
 
-let className = '';
 let max_spell_level = 0;
 
-const update_data_subscribe_events = [EVENTS.LEVEL_UPDATED, EVENTS.CLASS_CHANGED, 
+const update_data_subscribe_events = [EVENTS.CLASS_LEVEL_CHANGED, EVENTS.CLASS_CHANGED, 
     EVENTS.USE_SPELL_BOOK_CLICKED, EVENTS.SPELL_BOOK_SPELL_SELECTED, EVENTS.SPELL_PREPARED];
 bus.subscribeToEvents(update_data_subscribe_events, updateData);
 
 
-const update_current_spell_slots_subscriptions = [EVENTS.LEVEL_UPDATED, EVENTS.SPELL_CASTED, 
+const update_current_spell_slots_subscriptions = [EVENTS.CLASS_LEVEL_CHANGED, EVENTS.SPELL_CASTED, 
     EVENTS.LONG_REST, EVENTS.SHORT_REST];
 bus.subscribeToEvents(update_current_spell_slots_subscriptions, updateCurrentSpellSlots);
 
-const update_cantrip_display_subscriptions = [INITIAL_EVENTS.UPDATE_CANTRIP_DISPLAY, EVENTS.CANTRIP_SELECTED, EVENTS.LEVEL_UPDATED];
+const update_cantrip_display_subscriptions = [INITIAL_EVENTS.UPDATE_CANTRIP_DISPLAY, EVENTS.CANTRIP_SELECTED, EVENTS.CLASS_LEVEL_CHANGED];
 bus.subscribeToEvents(update_cantrip_display_subscriptions, updateCantripDisplay);
 
 
@@ -41,7 +41,7 @@ const update_weapon_display_subscriptions = [INITIAL_EVENTS.UPDATE_WEAPON_DISPLA
 bus.subscribeToEvents(update_weapon_display_subscriptions, updateWeaponDisplay);
 
 function resetSpellsButtonPressed() {
-    const max_spell_slots = getMagicSlots(getClassName()).spell_slots[getPlayerLevel() - 1];
+    const max_spell_slots = getMagicSlots(getClassName()).spell_slots[Client.Instance.classes_handler.getCharacterLevel() - 1];
     setCurrentSpellSlots(max_spell_slots);
     bus.publish(SAVE_EVENTS.SAVE_CLASS);
     updateCurrentSpellSlots();
@@ -91,8 +91,23 @@ export function updateCurrentSpellSlots() {
 
 export function updateData() {
     spellDisplayList.textContent = '';
-    className = getClassName();
-    let knownSpellCount = getPreparedSpellCount(className);
+    let total_prepared_spell_count = Client.Instance.classes_handler.getTotalPreparedSpellCount();
+    const class_pages = Client.Instance.classes_handler.getClassPages();
+    class_pages.forEach((page) => {
+        const spells_data = page.getSpellsData();
+        spells_data.forEach((spell_dict) => {
+            if(spell_dict.type == ClassPage.SPELL_LIST_TYPES.SPELL) {
+                addSpell(spell_dict.data, page.class_id);
+            } else {
+                addEmpty(spellDisplayList);
+            }
+        });
+    });
+
+    updateCurrentSpellSlots();
+
+    return;
+    //let knownSpellCount = getPreparedSpellCount(Client.classes_handler.);
     let prepared_spell_count = 0;
 
     let spell_data_array;
@@ -100,13 +115,13 @@ export function updateData() {
         let int_modifier = getCharacterAbilityModifiers().int;
 
         spell_data_array = InventoryManager.instance.getPreparedSpellsFromBooks();
-        prepared_spell_count = parseInt(getPlayerLevel()) + parseInt(int_modifier);
+        prepared_spell_count = parseInt(Client.Instance.classes_handler.getCharacterLevel()) + parseInt(int_modifier);
         if(prepared_spell_count < 1) {
             prepared_spell_count = 1;
         }
     } else {
         spell_data_array = getSpellData();
-        prepared_spell_count = knownSpellCount;
+        prepared_spell_count = total_prepared_spell_count;
     }
 
     for(let i = 0; i < prepared_spell_count; i++) {
@@ -116,12 +131,11 @@ export function updateData() {
             addEmpty(spellDisplayList);
         }
     }
-    updateCurrentSpellSlots();
 }
 
 function updateCantripDisplay() {
     cantrip_display_list.textContent = '';
-    let known_cantrip_count = getPreparedCantripCount(className);
+    let known_cantrip_count = getPreparedCantripCount('');
         const cantrip_data_array = getCantripData();
 
         for(let i = 0; i < known_cantrip_count; i++) {
@@ -152,27 +166,27 @@ function addEmpty(container) {
     container.appendChild(emtpyContainer);
 }
 
-function addSpell(spell_data) {
-    const combatSpell = new CombatSpell(spell_data);
+function addSpell(spell_data, class_id) {
+    const combatSpell = new CombatSpell(spell_data, class_id);
     combatSpell.addToParent(spellDisplayList);
 }
 
 class CombatSpell {
-    constructor(spellData) {
+    constructor(spellData, class_id) {
         this.spell_data = spellData;
         this.spell_container = document.createElement('div');
         this.spell_container.classList.add("combat-spell-container");
         this.selected_spell_level = 0;
         
-        const disable_cast_button_subscriptions = [EVENTS.SPELL_CASTED, EVENTS.LEVEL_UPDATED, EVENTS.LONG_REST];
+        const disable_cast_button_subscriptions = [EVENTS.SPELL_CASTED, EVENTS.CLASS_LEVEL_CHANGED, EVENTS.LONG_REST];
         bus.subscribeToEvents(disable_cast_button_subscriptions, () => this.disableCastButton());
         
 
-        this.buildSpellDiv();
+        this.buildSpellDiv(class_id);
         this.disableCastButton();
     }
 
-    buildSpellDiv() {
+    buildSpellDiv(class_id) {
         this.spell_container.textContent = '';
         const top_container = document.createElement('div');
         top_container.classList.add('combat-spell-top-container');
@@ -209,8 +223,9 @@ class CombatSpell {
         spell_level_label.textContent = "Level: ";
         spell_level_div.appendChild(spell_level_label);
 
-        let player_level = getPlayerLevel() - 1;
-        let max_spell_level_array = getMagicSlots(className);
+        let player_level = Client.Instance.classes_handler.getCharacterLevel(); - 1;
+        let max_spell_level_array = getMagicSlots(class_id);
+        console.log(class_id);
         max_spell_level = max_spell_level_array.spell_slots[player_level].length;
 
         this.damage_num = document.createElement('t3');
@@ -500,7 +515,8 @@ class CombatCantrip {
 
             const damage_num = document.createElement('p');
             const damage_at_level = this.cantrip_data.damage.damage_at_character_level;
-            const player_level = getPlayerLevel();
+            const player_level = Client.Instance.classes_handler.getCharacterLevel();
+
             let correct_level = 1;
             Object.entries(damage_at_level).forEach(([key, value]) => {
                 key = parseInt(key);

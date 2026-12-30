@@ -107,25 +107,25 @@ export function getPreparedSpellCount(class_name, class_level) {
     }
 }
 
-export function getPreparedCantripCount(class_name) {
-    const player_level = getPlayerLevel();
+export function getPreparedCantripCount(class_name, class_level) {
+
     switch(class_name) {
         case CLASSES.CLERIC:
-            return cantrips_known.Cleric[player_level - 1];
+            return cantrips_known.Cleric[class_level - 1];
         case CLASSES.DRUID:
-            return cantrips_known.Druid[player_level - 1];
+            return cantrips_known.Druid[class_level - 1];
         case CLASSES.WIZARD:
-            return cantrips_known.Wizard[player_level - 1];
+            return cantrips_known.Wizard[class_level - 1];
         case CLASSES.PALADIN:
-            return cantrips_known.Paladin[player_level - 1];
+            return cantrips_known.Paladin[class_level - 1];
         case CLASSES.BARD:
-            return cantrips_known.Bard[player_level - 1];
+            return cantrips_known.Bard[class_level - 1];
         case CLASSES.WARLOCK:
-            return cantrips_known.Warlock[player_level - 1];
+            return cantrips_known.Warlock[class_level - 1];
         case CLASSES.RANGER:
-            return cantrips_known.Ranger[player_level - 1];
+            return cantrips_known.Ranger[class_level - 1];
         case CLASSES.SORCERER:
-            return cantrips_known.Sorcerer[player_level - 1];
+            return cantrips_known.Sorcerer[class_level - 1];
         default:
         return 0;
     }

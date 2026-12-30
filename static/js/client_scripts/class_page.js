@@ -72,6 +72,10 @@ export class ClassPage {
         this.linked_cantrip_options = [];
     }
 
+    getSpellsData() {
+        return this.spells;
+    }
+
     createMainContainers() {
         this.basic_class_data_container = document.createElement('div');
         this.hit_die_container = document.createElement('div');
@@ -99,6 +103,14 @@ export class ClassPage {
         return PROFICIENCIES[this.class_id];
     }
 
+    getClassPreparedSpellCount() {
+        return getPreparedSpellCount(this.class_id, this.class_level);
+    }
+
+    getClassPreparedCantripCount() {
+        return getPreparedCantripCount(this.class_id, this.class_level);
+    }
+
     async optionSelected(value) {
         this.resetPage();
         let tab_name_text = value.getOptionValue();
@@ -106,13 +118,13 @@ export class ClassPage {
         this.class_id = value.getOptionID();
 
         this.spell_slots = getMagicSlots(this.class_id).spell_slots[this.classes_hanlder.getCharacterLevel() - 1] || [];
-        const prepared_spell_count = getPreparedSpellCount(this.class_id);
+        const prepared_spell_count = this.getClassPreparedSpellCount();
         for(let i = 0; i < prepared_spell_count; i++) {
             const spell_option = ClassPage.createSpellType(ClassPage.SPELL_LIST_TYPES.SPELL_OPTION);
             this.spells.push(spell_option);
         }
         
-        const prepared_cantrip_count = getPreparedCantripCount(this.class_id);
+        const prepared_cantrip_count = this.getClassPreparedCantripCount();
         for(let i = 0; i < prepared_cantrip_count; i++) {
             const cantrip_option = ClassPage.createSpellType(ClassPage.SPELL_LIST_TYPES.SPELL_OPTION);
             this.cantrips.push(cantrip_option);
@@ -175,7 +187,7 @@ export class ClassPage {
         this.cantrip_option_array = a;
 
         //number of spells that can be prepared
-        const prepared_spell_count = getPreparedSpellCount(this.class_id, this.class_level);
+        const prepared_spell_count = this.getClassPreparedSpellCount();
         const inner_spell_container = document.createElement('div');
         inner_spell_container.classList.add("spell-container");
         this.spell_container.appendChild(inner_spell_container);
@@ -209,7 +221,7 @@ export class ClassPage {
 
         //get cantrip and spell options
 
-        const prepared_cantrip_count = getPreparedCantripCount(this.class_id);
+        const prepared_cantrip_count = this.getClassPreparedCantripCount();
         const inner_cantrip_container = document.createElement('div');
         inner_cantrip_container.classList.add("spell-container");
         this.cantrip_container.appendChild(inner_cantrip_container);

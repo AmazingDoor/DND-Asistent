@@ -20,6 +20,7 @@ export class ClassesHandler {
     }
 
     addClassPressed() {
+        //runs when add class button pressed
         let option_available = false;
         this.character_classes.forEach((tab) => {
             const class_id = tab.getClassPage().getClassID();
@@ -34,6 +35,7 @@ export class ClassesHandler {
     }
 
     getSelectedSpells() {
+        //return an array of all selected spells with no duplicates between all classes.
         const spells_set = new Set();
 
         this.main_class.getClassPage().spells.filter(spell => spell.type !== ClassPage.SPELL_LIST_TYPES.SPELL_OPTION).forEach((spell) => {
@@ -51,7 +53,40 @@ export class ClassesHandler {
         return [...spells_set];
     }
 
+    getClassPages() {
+        //Return an array of all of the class pages the character has including the main class
+        let pages = [this.main_class.getClassPage()];
+        this.character_classes.forEach((c) => {
+            pages.push(c.getClassPage());
+        });
+        return pages;
+    }
+
+    getTotalPreparedSpellCount() {
+        //return max number of prepared spells from all classes
+        let count = 0;
+        count += this.main_class.getClassPage().getClassPreparedSpellCount();
+        this.character_classes.forEach((c) => {
+            const class_page = c.getClassPage();
+            count += class_page.getClassPreparedSpellCount();
+        });
+        return count;
+    }
+
+    getTotalPreparedCantripCount() {
+        //return max number of prepared cantrips from all classes
+        let count = 0;
+        count += this.main_class.getClassPage().getClassPreparedCantripCount();
+        this.character_classes.forEach((c) => {
+            const class_page = c.getClassPage();
+            count += class_page.getClassPreparedCantripCount();
+        });
+
+        return count;
+    }
+
     getSelectedCantrips() {
+        //return all selected cantrips from every class with no duplicates
         const cantrips_set = new Set();
 
         this.main_class.getClassPage().cantrips.filter(cantrip => cantrip.type !== ClassPage.SPELL_LIST_TYPES.SPELL_OPTION).forEach((cantrip) => {
@@ -70,6 +105,7 @@ export class ClassesHandler {
     }
 
     updateSpellOptions() {
+        //update the spell select options so that the same spell can not be chosen twice
         this.main_class.getClassPage().updateSpellOptionLists();
         this.character_classes.forEach((c) => {
             c.getClassPage().updateSpellOptionLists();
@@ -77,6 +113,7 @@ export class ClassesHandler {
     }
 
     updateCantripOptions(cantrip_options) {
+        //update the cantrip select options so that the same cantrip can not be chosen twice
         this.main_class.getClassPage().updateCantripOptionLists(cantrip_options);
         this.character_classes.forEach((c) => {
             c.getClassPage().updateCantripOptionLists(cantrip_options);
@@ -84,22 +121,27 @@ export class ClassesHandler {
     }
 
     getMainClassData() {
+        //return the class data of the main class
         return this.main_class.getClassPage().getClassData();
     }
 
     getMainClassTab() {
+        //return the main class tab
         return this.main_class;
     }
 
     addClass(class_tab) {
+        //adds the class tab to the array
         this.character_classes.push(class_tab);
     }
 
     removeClass(class_tab) {
+        //removes the class tab from the array
         this.character_classes.filter(o => o != class_tab);
     }
 
     async loadSaveData() {
+        //request and load data for all classes
         emitSignal('require_class_data', {char_id: char_id});
         return new Promise((resolve) => {
             getSocket().once('sent_class_data', (save_data) => {
@@ -122,11 +164,13 @@ export class ClassesHandler {
     }
 
     async saveClasses() {
+        //saves all class data
         this.getFilteredSkills();
         await saveClassData(this.getSaveData());
     }
 
     getSaveData() {
+        //return dictionary of save data for all classes
         let save_dict = {classes: [], main_class: this.main_class.getClassPage().getSaveData()};
         this.character_classes.forEach((class_tab) => {
             const save_data = class_tab.getClassPage().getSaveData();
@@ -137,10 +181,12 @@ export class ClassesHandler {
     }
 
     getClassIDs() {
+        //return array of class ids from the classes the character has
         return Object.keys(this.character_classes);
     }
 
     createClassTab() {
+        //creates a new class tab
         const new_tab = new ClassTab(this);
         this.addClass(new_tab);
         new_tab.setActive();
@@ -148,6 +194,7 @@ export class ClassesHandler {
     }
 
     getFilteredSkills() {
+        //returns an array of all skills from all classes with no duplicates
         let all_skills = [];
         const main_class_page = this.main_class.getClassPage();
         all_skills.push(...main_class_page.chosen_skills);
@@ -163,6 +210,7 @@ export class ClassesHandler {
     }
 
     getCharacterLevel() {
+        //return the sum of all class levels
         let level = 0;
         level += this.main_class.getClassPage().class_level;
         this.character_classes.forEach((class_tab) => {
@@ -174,6 +222,7 @@ export class ClassesHandler {
     }
 
     getSavingThrows() {
+        //return the saving throws of only the main class
         const main_class_id = this.main_class.getClassPage().class_id;
         if(main_class_id == CLASSES.OPTION) {
             return [];
@@ -183,6 +232,7 @@ export class ClassesHandler {
     }
 
     handleSpellBuilding() {
+        //start building the spell section for each class page
         this.main_class.getClassPage().handleSpellBuilding();
         this.character_classes.forEach((c) => {
             c.getClassPage().handleSpellBuilding();
@@ -190,12 +240,14 @@ export class ClassesHandler {
     }
 
     isInRange(num, min, max) {
+        //returns true if the number is, or is between, min or max
         if(num >= min && num <= max) {
             return true;
         }
     }
     
     getProficiencyBonus() {
+        //return the proficiency bonus based on character level
         const character_level = this.getCharacterLevel();
         if (this.isInRange(character_level, 1, 4)) {
             return 2;
