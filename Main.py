@@ -217,7 +217,7 @@ def setupServer():
     url = f"http://{IPV4}:{PORT}?role=host"
     cwd = os.getcwd()
     webbrowser.open(url)
-    socketio.run(app, host=host, port=PORT, allow_unsafe_werkzeug=True)
+    socketio.run(app, host=host, port=PORT)
 
 
 if __name__ == "__main__":

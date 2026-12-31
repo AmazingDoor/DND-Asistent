@@ -1,5 +1,6 @@
 import { PROFICIENCIES } from "../shared/class_proficiencies.js";
 import { CLASSES, SKILLS } from "../shared/data_enums.js";
+import { getMagicSlots, getMulticlassingLevelToAdd } from "../shared/spell_caster_slot_map.js";
 import { ClassPage } from "./class_page.js";
 import { ClassTab } from "./class_tab.js";
 import { saveClassData } from "./save_handler.js";
@@ -13,10 +14,74 @@ export class ClassesHandler {
         bus.subscribeToEvents(build_spell_section_subscriptions, () => {this.handleSpellBuilding()});
 
         this.socket = socket;
+
         this.character_classes = [];
         this.main_class = new ClassTab(this, true);
         this.main_class.setActive();
+
+        this.max_spell_slots = [];
+        this.spell_slots_used = [];
+        this.concentration = "";
+        this.warlock_magic_slots = [];
+
+
         document.getElementById('add-class-button').addEventListener('click', () => {this.addClassPressed()});        
+    }
+
+    isMulticlassing() {
+        /*returns true if the character has multiple classes*/
+        return this.character_classes > 0;
+    }
+
+    getRemainingSpellSlotsAtLevel(level) {
+        /*return the remaining spell slots at the level provided*/
+        if(this.spell_slots_used.length > level) {
+            return this.max_spell_slots[level] - this.spell_slots_used[level];
+        }
+        return 0;
+    }
+
+    castSpellAtLevel(level) {
+        /*
+        -increase used spell count at level provided if there are remaining spell slots
+        -returns true on cast success
+        */
+       console.log(this.spell_slots_used);
+        if(this.getRemainingSpellSlotsAtLevel(level) > 0) {
+            this.spell_slots_used[level]++;
+            return true;
+        }
+        return false;
+    }
+
+    setConcentration(spell_name) {
+        this.concentration = spell_name;
+    }
+
+    setMaxSpellSlots() {
+        /*sets max spell slots based on classes and levels*/
+        if(!this.isMulticlassing()) {
+            this.max_spell_slots = getMagicSlots(this.main_class.getClassPage().class_id).spell_slots[this.getCharacterLevel() - 1] || [];
+        } else {
+            let caster_level = 0;
+            const all_class_pages = this.getClassPages();
+            all_class_pages.forEach((page) => {
+                caster_level += getMulticlassingLevelToAdd(page.class_id, page.class_level);
+            });
+            this.max_spell_slots = getMagicSlots("MULTI_CLASS", caster_level);
+        }
+        this.ensureUsedSpellSlotLength();
+    }
+
+    ensureUsedSpellSlotLength() {
+        /*makes sure spell_slots_used and max_spell_slots are correct length*/
+        if(this.spell_slots_used.length < this.max_spell_slots.length) {
+            while(this.spell_slots_used.length < this.max_spell_slots.length) {
+                this.spell_slots_used.push(0);
+            }
+        } else if (this.spell_slots_used.length > this.max_spell_slots.length) {
+            this.spell_slots_used.length = this.max_spell_slots.length;
+        }
     }
 
     addClassPressed() {
@@ -147,6 +212,7 @@ export class ClassesHandler {
             getSocket().once('sent_class_data', (save_data) => {
                 const classes = save_data.classes;
                 const main_class = save_data.main_class;
+                this.spell_slots_used = save_data.spell_slots_used;
                 if(classes.length > 0) {
                     classes.forEach(async (class_data) => {
                         const new_class_tab = this.createClassTab();
@@ -158,6 +224,7 @@ export class ClassesHandler {
                     this.main_class.getClassPage().loadSaveData(main_class);
                 }
                 this.main_class.setActive();
+                this.setMaxSpellSlots();
                 resolve(save_data);
             });
         });
@@ -171,7 +238,10 @@ export class ClassesHandler {
 
     getSaveData() {
         //return dictionary of save data for all classes
-        let save_dict = {classes: [], main_class: this.main_class.getClassPage().getSaveData()};
+        let save_dict = {classes: [], 
+            main_class: this.main_class.getClassPage().getSaveData(),
+            spell_slots_used: this.spell_slots_used
+        };
         this.character_classes.forEach((class_tab) => {
             const save_data = class_tab.getClassPage().getSaveData();
             save_dict.classes.push(save_data);

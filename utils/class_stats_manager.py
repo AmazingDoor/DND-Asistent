@@ -11,12 +11,17 @@ def save_class_data(data):
     char_id = data.get('char_id')
     classes = data.get('classes')
     main_class = data.get('main_class')
+    spell_slots_used = data.get('spell_slots_used')
+    concentration = data.get('concentration')
 
     file_path = f'{players_folder}\\{char_id}\\class_data.json'
     player_data = safe_read_json(file_path)
 
     player_data['classes'] = classes
     player_data['main_class'] = main_class
+    player_data['concentration'] = concentration
+    player_data['spell_slots_used'] = spell_slots_used
+
 
     safe_write_json(player_data, file_path)
 @socketio.on('save_player_class')
@@ -65,7 +70,11 @@ def send_class_data(data):
     player_data = safe_read_json(f'{players_folder}\\{char_id}\\class_data.json')
     classes = player_data.get('classes')
     main_class = player_data.get('main_class')
-    d = {"classes": classes, "main_class": main_class}
+    spell_slots_used = player_data.get('spell_slots_used')
+    concentration = player_data.get('concentration')
+    d = {"classes": classes, "main_class": main_class,
+         "spell_slots_used": spell_slots_used,
+         "concentration": concentration}
     emit('sent_class_data',
          d, room=sid)
 
@@ -90,11 +99,11 @@ def send_player_class_data(data):
     class_cantrips = player_data.get('class_cantrips') if player_data.get('class_cantrips') else []
 
     concentration = player_data.get('concentration') if player_data.get('concentration') else []
-
+    spell_slots_used = player_data.get('spell_slots_used') if player_data.get('spell_slots_used') else []
     emit('build_character_class',
          {'class_name': class_name, 'class_skills': player_skills, 'use_spell_book': use_spell_book,
           'spells': class_spells, 'current_spell_slots': player_current_spell_slots,
-          'spell_slots_used': player_spell_slots_used, 'cantrips': class_cantrips,
+          'spell_slots_used': spell_slots_used, 'cantrips': class_cantrips,
           'concentration': concentration}, room=sid)
 
 

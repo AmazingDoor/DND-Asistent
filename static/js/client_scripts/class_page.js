@@ -29,8 +29,6 @@ export class ClassPage {
         this.use_spell_book = false;
         this.concentration = '';
         this.saving_throws = [];
-        this.spell_slots = [];
-
         this.class_id = CLASSES.OPTION;
         this.updateTabName = update_tab_name;
         this.classes_hanlder = classes_hanlder;
@@ -67,7 +65,6 @@ export class ClassPage {
         this.default_skills = [];
         this.saving_throws = [];
         this.class_level = 1;
-        this.spell_slots = [];
         this.class_id = CLASSES.OPTION;
 
         this.linked_spell_options = [];
@@ -144,14 +141,15 @@ export class ClassPage {
         }
     }
 
-    async optionSelected(value) {
+    async classOptionSelected(value) {
         //runs when a class is selected
         this.resetPage();
         let tab_name_text = value.getOptionValue();
         this.updateTabName?.(tab_name_text);
         this.class_id = value.getOptionID();
 
-        this.spell_slots = getMagicSlots(this.class_id).spell_slots[this.classes_hanlder.getCharacterLevel() - 1] || [];
+        this.classes_hanlder.setMaxSpellSlots();
+
         const prepared_spell_count = this.getClassPreparedSpellCount();
         for(let i = 0; i < prepared_spell_count; i++) {
             const spell_option = ClassPage.createSpellType(ClassPage.SPELL_LIST_TYPES.SPELL_OPTION);
@@ -199,11 +197,10 @@ export class ClassPage {
     buildSpellSection() {
         /*Build spell section of every class the prepares spells normally*/
         //Get spells slot count for each character level (spells and cantrips)
-        this.spell_slots = getMagicSlots(this.class_id);
         const player_level = this.classes_hanlder.getCharacterLevel();
 
         //spells slot count of spells only
-        const spell_slot_map_object = this.spell_slots.spell_slots;
+        const spell_slot_map_object = this.classes_hanlder.max_spell_slots.spell_slots;
         let spell_slot_map = [];
         let cantrip_slot_map = [];
         if(spell_slot_map_object !== undefined) {
@@ -397,7 +394,7 @@ export class ClassPage {
         this.select_class_container.textContent = "";
         let class_options = Object.keys(CLASSES).map((class_id) => ({id: class_id, value: CLASS_NAMES[class_id]}));
 
-        const class_dropdown = new OptionSelect(class_options, (option) => this.optionSelected(option), CLASS_NAMES[this.class_id]);
+        const class_dropdown = new OptionSelect(class_options, (option) => this.classOptionSelected(option), CLASS_NAMES[this.class_id]);
         class_dropdown.addTo(this.select_class_container);
     }
 

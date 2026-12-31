@@ -127,7 +127,8 @@ export function getMagicSlots(class_name) {
     [CLASSES.WIZARD]: full_caster,
     [CLASSES.PALADIN]: half_caster,
     [CLASSES.RANGER]: half_caster,
-    [CLASSES.WARLOCK]: warlock_pact_magic
+    [CLASSES.WARLOCK]: warlock_pact_magic,
+    "MULTI_CLASS": multi_class
     }
 
     if (class_name in caster_types) {
@@ -153,6 +154,25 @@ export function getCasterType(class_id) {
     return caster_types[class_id];
   }
   return CASTER_TYPES.NONE;
+}
+
+export function getMulticlassingLevelToAdd(class_id, level) {
+  switch(class_id) {
+    case CLASSES.BARD:
+    case CLASSES.CLERIC:
+    case CLASSES.DRUID:
+    case CLASSES.SORCERER:
+    case CLASSES.WIZARD:
+      return level;
+    case CLASSES.PALADIN:
+    case CLASSES.RANGER:
+      return Math.floor(level / 2);
+    case CLASSES.FIGHTER:
+    case CLASSES.ROGUE:
+      return Math.floor(level / 3);
+    default:
+      return 0;
+  }
 }
 
 export const CASTER_TYPES = {

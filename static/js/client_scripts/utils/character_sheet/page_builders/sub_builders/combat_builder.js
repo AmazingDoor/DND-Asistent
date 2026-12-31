@@ -381,15 +381,15 @@ class CombatSpell {
 
     async castButtonPressed() {
         let new_spell_slots = getCurrentSpellSlots();
-        decrementCurrentSpells(this.selected_spell_level);
-        if(this.spell_data.concentration) {
-            setConcentration(this.spell_data.name);
+        if(Client.Instance.classes_handler.castSpellAtLevel(this.selected_spell_level)) {
+            if(this.spell_data.concentration) {
+                Client.Instance.classes_handler.setConcentration(this.spell_data.name);
+            }
+
+            await Client.Instance.classes_handler.saveClasses();
+            bus.publish(EVENTS.SPELL_CASTED);
         }
-        
-        await saveClassData();
 
-
-        bus.publish(EVENTS.SPELL_CASTED);
     }
 
     expandSpellContainer() {
