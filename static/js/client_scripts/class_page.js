@@ -358,6 +358,7 @@ export class ClassPage {
             this.class_level = Number(event.target.value);
             this.ensureSpellArrayLength();
             this.ensureCantripArrayLength();
+            this.classes_hanlder.setMaxSpellSlots();
             await this.classes_hanlder.saveClasses();
             bus.publish(EVENTS.CLASS_LEVEL_CHANGED);
         });

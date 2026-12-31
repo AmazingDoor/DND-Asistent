@@ -46,7 +46,6 @@ export class ClassesHandler {
         -increase used spell count at level provided if there are remaining spell slots
         -returns true on cast success
         */
-       console.log(this.spell_slots_used);
         if(this.getRemainingSpellSlotsAtLevel(level) > 0) {
             this.spell_slots_used[level]++;
             return true;
@@ -70,10 +69,10 @@ export class ClassesHandler {
             });
             this.max_spell_slots = getMagicSlots("MULTI_CLASS", caster_level);
         }
-        this.ensureUsedSpellSlotLength();
+        this.ensureUsedSpellSlotIntegrity();
     }
 
-    ensureUsedSpellSlotLength() {
+    ensureUsedSpellSlotIntegrity() {
         /*makes sure spell_slots_used and max_spell_slots are correct length*/
         if(this.spell_slots_used.length < this.max_spell_slots.length) {
             while(this.spell_slots_used.length < this.max_spell_slots.length) {
@@ -82,6 +81,15 @@ export class ClassesHandler {
         } else if (this.spell_slots_used.length > this.max_spell_slots.length) {
             this.spell_slots_used.length = this.max_spell_slots.length;
         }
+
+        this.spell_slots_used.forEach((spell_slot_count, i) => {
+            if(spell_slot_count > this.max_spell_slots[i]) {
+                this.spell_slots_used[i] = this.max_spell_slots[i];
+            }
+        });
+
+        console.log(`Spell slots used: ${this.spell_slots_used}`);
+        console.log(`Max spell slots: ${this.max_spell_slots}`);
     }
 
     addClassPressed() {

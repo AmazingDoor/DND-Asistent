@@ -223,7 +223,7 @@ class CombatSpell {
         spell_level_label.textContent = "Level: ";
         spell_level_div.appendChild(spell_level_label);
 
-        let player_level = Client.Instance.classes_handler.getCharacterLevel(); - 1;
+        let player_level = Client.Instance.classes_handler.getCharacterLevel() - 1;
         let max_spell_level_array = getMagicSlots(class_id);
         max_spell_level = max_spell_level_array.spell_slots[player_level].length;
 
@@ -371,11 +371,12 @@ class CombatSpell {
     }
 
     disableCastButton() {
-        const current_spell_slots = getCurrentSpellSlots();
-        if(current_spell_slots[this.selected_spell_level] <= 0) {
-            this.cast_button.disabled = true;
-        } else {
+        const spell_slots_left = Client.Instance.classes_handler.getRemainingSpellSlotsAtLevel(this.selected_spell_level);
+        console.log(spell_slots_left);
+        if(spell_slots_left > 0) {
             this.cast_button.disabled = false;
+        } else {
+            this.cast_button.disabled = true;
         }
     }
 
