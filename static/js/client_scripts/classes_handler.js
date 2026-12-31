@@ -57,6 +57,21 @@ export class ClassesHandler {
         this.concentration = spell_name;
     }
 
+    async resetSpellSlotsFull() {
+        this.spell_slots_used.fill(0);
+        await this.saveClasses();
+    }
+
+    async resetSpellSlotsHalf() {
+        this.max_spell_slots.forEach((max_count, i) => {
+            const new_count = max_count / 2;
+            if(this.spell_slots_used[i] > new_count) {
+                this.spell_slots_used[i] = new_count;
+            }
+        });
+        await this.saveClasses();
+    }
+
     setMaxSpellSlots() {
         /*sets max spell slots based on classes and levels*/
         if(!this.isMulticlassing()) {

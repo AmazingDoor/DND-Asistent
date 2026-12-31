@@ -43,6 +43,7 @@ export const EVENTS = {
     ARMOR_SELECTED: "armor_selected",
     SPELL_BOOK_SPELL_SELECTED: "spell_book_spell_selected",
     SPELL_PREPARED: "spell_prepared",
+    SPELL_SLOT_COUNT_CHANGED: "spell_slot_count_changed",
     MAX_PREPARED_SPELLS_HIT: "max_prepared_spells_hit",
     ENABLE_PREPARED_SPELL_CHECKBOXES: "enable_checkboxes",
     SPELL_CASTED: "spell_casted",

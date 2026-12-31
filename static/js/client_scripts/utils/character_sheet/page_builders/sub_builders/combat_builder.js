@@ -25,7 +25,7 @@ bus.subscribeToEvents(update_data_subscribe_events, updateData);
 
 
 const update_current_spell_slots_subscriptions = [EVENTS.CLASS_LEVEL_CHANGED, EVENTS.SPELL_CASTED, 
-    EVENTS.LONG_REST, EVENTS.SHORT_REST];
+    EVENTS.LONG_REST, EVENTS.SHORT_REST, EVENTS.SPELL_SLOT_COUNT_CHANGED];
 bus.subscribeToEvents(update_current_spell_slots_subscriptions, updateCurrentSpellSlots);
 
 const update_cantrip_display_subscriptions = [INITIAL_EVENTS.UPDATE_CANTRIP_DISPLAY, EVENTS.CANTRIP_SELECTED, EVENTS.CLASS_LEVEL_CHANGED];
@@ -41,10 +41,8 @@ const update_weapon_display_subscriptions = [INITIAL_EVENTS.UPDATE_WEAPON_DISPLA
 bus.subscribeToEvents(update_weapon_display_subscriptions, updateWeaponDisplay);
 
 function resetSpellsButtonPressed() {
-    const max_spell_slots = getMagicSlots(getClassName()).spell_slots[Client.Instance.classes_handler.getCharacterLevel() - 1];
-    setCurrentSpellSlots(max_spell_slots);
-    bus.publish(SAVE_EVENTS.SAVE_CLASS);
-    updateCurrentSpellSlots();
+    Client.Instance.classes_handler.resetSpellSlotsFull();
+    bus.publish(EVENTS.SPELL_SLOT_COUNT_CHANGED);
 
 }
 
@@ -178,7 +176,7 @@ class CombatSpell {
         this.spell_container.classList.add("combat-spell-container");
         this.selected_spell_level = 0;
         
-        const disable_cast_button_subscriptions = [EVENTS.SPELL_CASTED, EVENTS.CLASS_LEVEL_CHANGED, EVENTS.LONG_REST];
+        const disable_cast_button_subscriptions = [EVENTS.SPELL_CASTED, EVENTS.CLASS_LEVEL_CHANGED, EVENTS.LONG_REST, EVENTS.SPELL_SLOT_COUNT_CHANGED];
         bus.subscribeToEvents(disable_cast_button_subscriptions, () => this.disableCastButton());
         
 
@@ -372,7 +370,6 @@ class CombatSpell {
 
     disableCastButton() {
         const spell_slots_left = Client.Instance.classes_handler.getRemainingSpellSlotsAtLevel(this.selected_spell_level);
-        console.log(spell_slots_left);
         if(spell_slots_left > 0) {
             this.cast_button.disabled = false;
         } else {
