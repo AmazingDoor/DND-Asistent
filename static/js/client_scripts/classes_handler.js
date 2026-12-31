@@ -22,7 +22,8 @@ export class ClassesHandler {
         this.max_spell_slots = [];
         this.spell_slots_used = [];
         this.concentration = "";
-        this.warlock_magic_slots = [];
+        this.max_pact_magic_slots = [];
+        this.pact_magic_slots_used = [];
 
 
         document.getElementById('add-class-button').addEventListener('click', () => {this.addClassPressed()});        
@@ -31,6 +32,81 @@ export class ClassesHandler {
     isMulticlassing() {
         /*returns true if the character has multiple classes*/
         return this.character_classes > 0;
+    }
+
+    setMaxPactMagicSlots() {
+        const all_class_pages = this.getClassPages();
+        if(this.getClassIDs().includes(CLASSES.WARLOCK)) {
+            all_class_pages.forEach((page) => {
+                if(page.class_id == CLASSES.WARLOCK) {
+                    this.max_pact_magic_slots = getMagicSlots(page.class_id).spell_slots[page.class_level];
+                }
+            });
+        } else {
+            this.max_pact_magic_slots = [];
+        }
+
+        this.ensureUsedPactMagicSpellSlotIntegrity();
+        console.log(this.pact_magic_slots_used);
+        console.log(this.max_pact_magic_slots);
+    }
+
+    ensureUsedPactMagicSpellSlotIntegrity() {
+        /*makes sure pact_magic_slots_used and max_pact_magic_slots are correct length*/
+        if(this.pact_magic_slots_used.length < this.max_pact_magic_slots.length) {
+            while(this.pact_magic_slots_used.length < this.max_pact_magic_slots.length) {
+                this.pact_magic_slots_used.push(0);
+            }
+        } else if (this.pact_magic_slots_used.length > this.max_pact_magic_slots.length) {
+            this.pact_magic_slots_used.length = this.max_pact_magic_slots.length;
+        }
+
+        this.pact_magic_slots_used.forEach((spell_slot_count, i) => {
+            if(spell_slot_count > this.max_pact_magic_slots[i]) {
+                this.pact_magic_slots_used[i] = this.max_pact_magic_slots[i];
+            }
+        });
+    }
+
+    getRemainingPactMagicSpellSlotsAtLevel(level) {
+        if(this.max_pact_magic_slots.length >= level) {
+            return this.max_pact_magic_slots[level] - this.pact_magic_slots_used[level];
+        }
+        return 0;
+    }
+
+    castPactMagicSpellAtLevel(level) {
+        if(this.getRemainingPactMagicSpellSlotsAtLevel(level) > 0) {
+            this.pact_magic_slots_used[level]++;
+            return true;
+        }
+        return false;
+    }
+
+    handlePactMagicSlotsOnLevelIncrease() {
+        if(this.getClassIDs().includes(CLASSES.WARLOCK)) {
+            const all_class_pages = this.getClassPages();
+            all_class_pages.forEach((page) => {
+                if(page.class_id == CLASSES.WARLOCK) {
+                    let filled_pact_magic_slots = [];
+                    this.spell_slots_used.forEach((slot) => {
+                        if(slot > 0) {
+                            filled_pact_magic_slots.push(slot);
+                        }
+                    });
+                    this.pact_magic_slots_used.push(0);
+                    let filled_slot_index = 0;
+                    this.max_pact_magic_slots.forEach((slot, i) => {
+                        if(slot > 0) {
+                            if(filled_pact_magic_slots.length > filled_slot_index) {
+                                this.pact_magic_slots_used[i] = filled_pact_magic_slots[filled_slot_index];
+                                filled_slot_index++;
+                            }
+                        }
+                    });
+                }
+            });
+        }
     }
 
     getRemainingSpellSlotsAtLevel(level) {
@@ -102,9 +178,6 @@ export class ClassesHandler {
                 this.spell_slots_used[i] = this.max_spell_slots[i];
             }
         });
-
-        console.log(`Spell slots used: ${this.spell_slots_used}`);
-        console.log(`Max spell slots: ${this.max_spell_slots}`);
     }
 
     addClassPressed() {
@@ -236,6 +309,7 @@ export class ClassesHandler {
                 const classes = save_data.classes;
                 const main_class = save_data.main_class;
                 this.spell_slots_used = save_data.spell_slots_used;
+                this.pact_magic_slots_used = save_data.pact_magic_slots_used;
                 if(classes.length > 0) {
                     classes.forEach(async (class_data) => {
                         const new_class_tab = this.createClassTab();
@@ -248,6 +322,7 @@ export class ClassesHandler {
                 }
                 this.main_class.setActive();
                 this.setMaxSpellSlots();
+                this.setMaxPactMagicSlots();
                 resolve(save_data);
             });
         });
@@ -263,7 +338,8 @@ export class ClassesHandler {
         //return dictionary of save data for all classes
         let save_dict = {classes: [], 
             main_class: this.main_class.getClassPage().getSaveData(),
-            spell_slots_used: this.spell_slots_used
+            spell_slots_used: this.spell_slots_used,
+            pact_magic_slots_used: this.pact_magic_slots_used
         };
         this.character_classes.forEach((class_tab) => {
             const save_data = class_tab.getClassPage().getSaveData();
@@ -275,7 +351,12 @@ export class ClassesHandler {
 
     getClassIDs() {
         //return array of class ids from the classes the character has
-        return Object.keys(this.character_classes);
+        let ids = [];
+        const all_class_pages = this.getClassPages();
+        all_class_pages.forEach((page) => {
+            ids.push(page.class_id);
+        }); 
+        return ids;
     }
 
     createClassTab() {

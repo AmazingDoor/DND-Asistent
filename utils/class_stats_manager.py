@@ -12,6 +12,7 @@ def save_class_data(data):
     classes = data.get('classes')
     main_class = data.get('main_class')
     spell_slots_used = data.get('spell_slots_used')
+    pact_magic_slots_used = data.get('pact_magic_slots_used')
     concentration = data.get('concentration')
 
     file_path = f'{players_folder}\\{char_id}\\class_data.json'
@@ -21,6 +22,7 @@ def save_class_data(data):
     player_data['main_class'] = main_class
     player_data['concentration'] = concentration
     player_data['spell_slots_used'] = spell_slots_used
+    player_data['pact_magic_slots_used'] = pact_magic_slots_used
 
 
     safe_write_json(player_data, file_path)
@@ -31,12 +33,14 @@ def save_player_class(data):
     class_name = data.get('class_name')
     current_spell_slots = data.get('current_spell_slots')
     spell_slots_used = data.get('spell_slots_used')
+    pact_magic_slots_used = data.get('pact_magic_slots_used')
     concentration = data.get('concentration')
     players_folder = get_players_folder()
     player_data = safe_read_json(f'{players_folder}\\{char_id}\\class_data_old.json')
     player_data['class_name'] = class_name
     player_data['current_spell_slots'] = current_spell_slots
     player_data['spell_slots_used'] = spell_slots_used
+    player_data['pact_magic_slots_used'] = pact_magic_slots_used
     player_data['concentration'] = concentration
     safe_write_json(player_data, f'{players_folder}\\{char_id}\\class_data_old.json')
     return True
@@ -71,9 +75,11 @@ def send_class_data(data):
     classes = player_data.get('classes')
     main_class = player_data.get('main_class')
     spell_slots_used = player_data.get('spell_slots_used')
+    pact_magic_slots_used = player_data.get('pact_magic_slots_used')
     concentration = player_data.get('concentration')
     d = {"classes": classes, "main_class": main_class,
          "spell_slots_used": spell_slots_used,
+         "pact_magic_slots_used": pact_magic_slots_used,
          "concentration": concentration}
     emit('sent_class_data',
          d, room=sid)

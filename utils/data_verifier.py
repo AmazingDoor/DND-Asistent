@@ -113,6 +113,8 @@ def ensureClassData(file_path):
         data["spell_slots_used"] = []
     if "concentration" not in data:
         data["concentration"] = ""
+    if "pact_magic_slots_used" not in data:
+        data["pact_magic_slots_used"] = []
 
     '''if "class_id" not in data:
         data["class_id"] = ''

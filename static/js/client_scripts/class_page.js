@@ -149,6 +149,7 @@ export class ClassPage {
         this.class_id = value.getOptionID();
 
         this.classes_hanlder.setMaxSpellSlots();
+        this.classes_hanlder.setMaxPactMagicSlots();
 
         const prepared_spell_count = this.getClassPreparedSpellCount();
         for(let i = 0; i < prepared_spell_count; i++) {
@@ -351,6 +352,7 @@ export class ClassPage {
         const class_data = this.getClassData();
         if(class_data == null) {return;}
 
+        this.class_level_container.innerHTML = "";
         const class_level_input = document.createElement('input');
         class_level_input.type = "number";
         class_level_input.value = this.class_level;
@@ -359,6 +361,7 @@ export class ClassPage {
             this.ensureSpellArrayLength();
             this.ensureCantripArrayLength();
             this.classes_hanlder.setMaxSpellSlots();
+            this.classes_hanlder.setMaxPactMagicSlots();
             await this.classes_hanlder.saveClasses();
             bus.publish(EVENTS.CLASS_LEVEL_CHANGED);
         });
